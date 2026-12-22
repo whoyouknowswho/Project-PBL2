@@ -1,0 +1,50 @@
+MA0003|Rau sống|0
+MA0004|Rau sống|0
+MA0005|Rau sống|0
+MA0006|Rau sống|0
+MA0007|Rau sống|0
+MA0008|Rau sống|0
+MA0009|Rau sống|0
+MA0010|Rau sống|0
+MA0011|Cơm trắng|0
+MA0012|Rau sống|0
+MA0013|Rau sống|0
+MA0014|Dưa chua|0
+MA0015|Dưa chua|0
+MA0016|Dưa chua|0
+MA0017|Dưa chua|0
+MA0018|Dưa chua|0
+MA0019|Dưa chua|0
+MA0020|Dưa chua|1
+MA0021|Đồ chua|0
+MA0022|Đồ chua|0
+MA0023|Bánh tráng & rau|0
+MA0024|Nước chấm|0
+MA0025|Rau sống|0
+MA0026|Rau sống|0
+MA0027|Nước chấm|0
+MA0028|Nước chấm|1
+MA0029|Nước chấm|0
+MA0030|Bánh tráng & rau|0
+MA0031|Bánh phồng tôm|0
+MA0032|Bánh phồng tôm|0
+MA0033|Bún tươi & rau|0
+MA0034|Bún tươi & rau|0
+MA0035|Bún tươi & rau|1
+MA0036|Cơm trắng|0
+MA0037|Cơm trắng|0
+MA0038|Cơm trắng|0
+MA0039|Cơm trắng|0
+MA0040|Cơm trắng|0
+MA0041|Bánh tráng & rau|0
+MA0042|Cơm trắng|0
+MA0043|Cơm trắng|0
+MA0044|Cơm trắng|0
+MA0045|Cơm trắng|1
+MA0046|Cơm trắng|1
+MA0047|Cơm trắng|1
+MA0048|Quẩy nóng|0
+MA0049|Quẩy nóng|0
+MA0050|Hành phi|0
+MA0051|Rau sống|0
+MA0052|Tương ớt|1

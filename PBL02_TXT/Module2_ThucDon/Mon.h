@@ -24,6 +24,7 @@ class Mon {
     void congTonKho(int soLuong);
     virtual string getLoai() const = 0;
     virtual string hienThiChiTiet() const = 0;
-    virtual vector<string> cacCot() const = 0;
+    vector<string> cacCot() const;
+    virtual vector<string> cacCotChiTiet() const = 0;
 };
 #endif

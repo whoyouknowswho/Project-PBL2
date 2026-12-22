@@ -12,6 +12,8 @@ wstring tieuDeTrang(int trang, bool khach) {
         case TRANG_CHU: return L"Tổng quan";
         case KHACH_HANG: return L"Khách hàng";
         case NHAN_VIEN: return L"Nhân viên";
+        case PHAN_CONG: return L"Phân công nhiệm vụ";
+        case BAN_AN: return L"Quản lý bàn ăn";
         case DAT_MON: return L"Đặt món";
         case DON_DAT: return khach ? L"Đơn đặt của tôi" : L"Đơn khách đặt";
         case THUC_DON: return L"Thực đơn";
@@ -30,7 +32,9 @@ wstring moTaTrang(int trang, bool khach) {
         case TRANG_CHU: return khach ? L"Chào mừng bạn. Cùng khám phá thực đơn và ưu đãi thành viên."
                                      : L"Một ngày làm việc hiệu quả bắt đầu từ đây.";
         case KHACH_HANG: return L"Tìm kiếm, chăm sóc và cập nhật thông tin khách hàng.";
-        case NHAN_VIEN: return L"Quản lý hồ sơ và thu nhập của đội ngũ.";
+        case NHAN_VIEN: return L"Quản lý hồ sơ, ngày công và thu nhập của đội ngũ.";
+        case PHAN_CONG: return L"Giao việc, theo dõi và quản lý nhiệm vụ từng nhân viên.";
+        case BAN_AN: return L"Theo dõi trạng thái bàn trống/có người, mở bàn, trả bàn và chuyển bàn.";
         case THUC_DON: return L"Khám phá món ăn và nước uống qua hình ảnh, giá và thông tin chi tiết.";
         case BAN_HANG: return L"Chọn món, thêm vào giỏ và thanh toán nhanh chóng.";
         case DAT_MON: return L"Chọn món yêu thích và gửi đơn để nhân viên tiếp nhận.";
@@ -49,6 +53,8 @@ wchar_t iconTrang(int trang) {
         case TRANG_CHU: return Icon::TRANG_CHU;
         case KHACH_HANG: return Icon::KHACH;
         case NHAN_VIEN: return Icon::NHAN_VIEN;
+        case PHAN_CONG: return Icon::DON_DAT;
+        case BAN_AN: return Icon::NHA_HANG;
         case THUC_DON: return Icon::THUC_DON;
         case BAN_HANG: return Icon::BAN_HANG;
         case DAT_MON: return Icon::BAN_HANG;
@@ -77,19 +83,25 @@ void CuaSoNhaHang::thanhBen() {
         muc = {{TRANG_CHU, L"Tổng quan"}, {KHACH_HANG, L"Khách hàng"}};
         if (dichVu.laQuanLy()) {
             muc.push_back({NHAN_VIEN, L"Nhân viên"});
+            muc.push_back({PHAN_CONG, L"Phân công"});
+            muc.push_back({BAN_AN, L"Bàn ăn"});
             muc.push_back({THUC_DON, L"Thực đơn"});
             muc.push_back({BAO_CAO, L"Báo cáo"});
             muc.push_back({TAI_KHOAN, L"Tạo tài khoản"});
         } else {
+            muc.push_back({BAN_AN, L"Bàn ăn"});
             muc.push_back({BAN_HANG, L"Bán hàng"});
             muc.push_back({DON_DAT, L"Đơn khách đặt"});
+            muc.push_back({PHAN_CONG, L"Phân công"});
         }
         muc.push_back({MAT_KHAU, L"Đổi mật khẩu"});
     }
-    int y = 112;
+    int buoc = muc.size() >= 8 ? 46 : 50;
+    int caoNut = muc.size() >= 8 ? 40 : 44;
+    int y = 110;
     for (const auto& m : muc) {
-        nut(m.second, m.first, 16, y, 216, KieuNut::ThanhBen, iconTrang(m.first), 44);
-        y += 50;
+        nut(m.second, m.first, 16, y, 216, KieuNut::ThanhBen, iconTrang(m.first), caoNut);
+        y += buoc;
     }
     nut(L"Đăng xuất", DANG_XUAT, 16, caoCuaSo - 66, 216, KieuNut::ThanhBen, Icon::DANG_XUAT, 44);
 }
@@ -119,11 +131,12 @@ void CuaSoNhaHang::hienTrang(int trangMoi, bool giuNhap) {
     map<int, int> chonCu;
     map<int, bool> danhDauCu;
     if (giuNhap) {
-        const vector<int> cacO = {TIM_KIEM, LOC_BAO_CAO, O_MA, O_TEN, O_SDT, O_DIEM, O_CHUCVU,
-            O_LUONG, O_PHUCAP, O_GIA, O_TON, O_CAY, O_NHAPKHO, O_ANH, O_NGAY, O_KHACH, O_SOLUONG,
+        const vector<int> cacO = {TIM_KIEM, LOC_BAO_CAO, LOC_DEN_NGAY, O_MA, O_TEN, O_SDT, O_DIEM, O_CHUCVU,
+            O_LUONG, O_PHUCAP, O_NGAYCONG, O_NGAYNGHI, O_SOGHE, O_PC_NHIEMVU, O_PC_NGAY,
+            O_GIA, O_TON, O_CAY, O_NHAPKHO, O_ANH, O_NGAY, O_KHACH, O_SOLUONG,
             O_USER, O_PASS, O_CONFIRM, O_OLDPASS, O_EMAIL};
         for (int id : cacO) if (o(id)) nhapCu[id] = chu(id);
-        for (int id : {LOC_LOAI, SAP_XEP, O_GIOITINH, O_LOAI, O_SIZE, O_NHANVIEN, O_ROLE})
+        for (int id : {LOC_LOAI, SAP_XEP, O_GIOITINH, O_LOAI, O_SIZE, O_NHANVIEN, O_ROLE, O_BAN_CHON, O_BAN_DICH, O_PC_NV})
             if (o(id) && !(trangHienTai == HO_SO_CUA_TOI && id == O_GIOITINH)) chonCu[id] = luaChon(id);
         danhDauCu = danhDauGiaTri;
     }
@@ -140,6 +153,8 @@ void CuaSoNhaHang::hienTrang(int trangMoi, bool giuNhap) {
         switch (trangHienTai) {
             case TRANG_CHU: trangChu(); break;
             case KHACH_HANG: case NHAN_VIEN: trangDanhSach(); break;
+            case BAN_AN: trangBanAn(); break;
+            case PHAN_CONG: trangPhanCong(); break;
             case THUC_DON: trangThucDon(); break;
             case BAN_HANG: trangBanHang(); break;
             case DAT_MON: trangDatMon(); break;
@@ -165,7 +180,7 @@ void CuaSoNhaHang::hienTrang(int trangMoi, bool giuNhap) {
         napMonDat();
         napGio();
     }
-    if (!maDangSua.empty() && o(O_MA)) SendMessageW(o(O_MA), EM_SETREADONLY, TRUE, 0);
+    if (!maDangSua.empty()) chiDoc(O_MA);
     dangVeBang = false;
     SendMessageW(cuaSo, WM_SETREDRAW, TRUE, 0);
     RedrawWindow(cuaSo, nullptr, nullptr, RDW_INVALIDATE | RDW_ALLCHILDREN | RDW_UPDATENOW);
@@ -348,7 +363,7 @@ void CuaSoNhaHang::xuLyNut(int id, int suKien) {
     }
     switch (id) {
         case NUT_LUU: luuBieuMau(); break;
-        case NUT_MOI: hienTrang(trangHienTai); SetFocus(o(O_TEN)); break;
+        case NUT_MOI: hienTrang(trangHienTai); if (o(O_TEN)) SetFocus(o(O_TEN)); else if (o(O_PC_NHIEMVU)) SetFocus(o(O_PC_NHIEMVU)); break;
         case NUT_XOA: xoaBanGhi(); break;
         case NUT_CHON_ANH: chonAnhMon(); break;
         case CON_HANG: napBang(); break;
@@ -386,10 +401,38 @@ void CuaSoNhaHang::xuLyNut(int id, int suKien) {
             }
             break;
         case NUT_THANHTOAN: thanhToan(); break;
-        case NUT_BC_HOMNAY: gan(LOC_BAO_CAO, rong(homNay())); napBaoCao(); break;
-        case NUT_BC_THANG: gan(LOC_BAO_CAO, rong(homNay().substr(3))); napBaoCao(); break;
-        case NUT_BC_TATCA: gan(LOC_BAO_CAO, L""); napBaoCao(); break;
+        case NUT_BC_HOMNAY:
+            gan(LOC_BAO_CAO, rong(homNay()));
+            gan(LOC_DEN_NGAY, L"");
+            napBaoCao();
+            break;
+        case NUT_BC_THANG:
+            gan(LOC_BAO_CAO, rong(homNay().substr(3)));
+            gan(LOC_DEN_NGAY, L"");
+            napBaoCao();
+            break;
+        case NUT_BC_TATCA:
+            gan(LOC_BAO_CAO, L"");
+            gan(LOC_DEN_NGAY, L"");
+            napBaoCao();
+            break;
         case NUT_BAOCAO: napBaoCao(); break;
+        case NUT_BIEUDO_DUONG:
+        case NUT_BIEUDO_COT:
+            bieuDoCot = (id == NUT_BIEUDO_COT);
+            datKieuNut(NUT_BIEUDO_DUONG, bieuDoCot ? KieuNut::Chip : KieuNut::ChipChon);
+            datKieuNut(NUT_BIEUDO_COT, bieuDoCot ? KieuNut::ChipChon : KieuNut::Chip);
+            thangDangXem = -1;
+            InvalidateRect(cuaSo, nullptr, FALSE);
+            break;
+        case NUT_LOC_BAN_TATCA:
+        case NUT_LOC_BAN_TRONG:
+        case NUT_LOC_BAN_CONGUOI:
+        case NUT_MO_BAN:
+        case NUT_TRA_BAN:
+        case NUT_CHUYEN_BAN:
+            xuLyBanAn(id);
+            break;
         case NUT_HOADON: {
             int i = dongChon(BANG_CHINH);
             if (i < 0) throw runtime_error("Chọn một hóa đơn trong danh sách.");
@@ -595,15 +638,7 @@ LRESULT CALLBACK CuaSoNhaHang::thuTuc(HWND h, UINT tin, WPARAM w, LPARAM l) {
             case WM_PAINT: {
                 PAINTSTRUCT ps;
                 HDC dc = BeginPaint(h, &ps);
-                HDC boNho = CreateCompatibleDC(dc);
-                HBITMAP anhDem = CreateCompatibleBitmap(dc, max(1, app->rongCuaSo), max(1, app->caoCuaSo));
-                HGDIOBJ cu = SelectObject(boNho, anhDem);
-                app->ve(boNho);
-                BitBlt(dc, ps.rcPaint.left, ps.rcPaint.top, ps.rcPaint.right - ps.rcPaint.left,
-                       ps.rcPaint.bottom - ps.rcPaint.top, boNho, ps.rcPaint.left, ps.rcPaint.top, SRCCOPY);
-                SelectObject(boNho, cu);
-                DeleteObject(anhDem);
-                DeleteDC(boNho);
+                { BoDem dem(dc, {0, 0, max(1, app->rongCuaSo), max(1, app->caoCuaSo)}); app->ve(dem.dc); }
                 EndPaint(h, &ps);
                 return 0;
             }
@@ -638,6 +673,8 @@ LRESULT CALLBACK CuaSoNhaHang::thuTuc(HWND h, UINT tin, WPARAM w, LPARAM l) {
     }
     return DefWindowProcW(h, tin, w, l);
 }
+
+CuaSoNhaHang::CuaSoNhaHang(DichVuNhaHang& dichVuNhaHang) : dichVu(dichVuNhaHang) {}
 
 int CuaSoNhaHang::chay(HINSTANCE ungDung, int cheDoHien) {
     thietLap = dichVu.khoiTao();
@@ -691,37 +728,42 @@ int CuaSoNhaHang::chay(HINSTANCE ungDung, int cheDoHien) {
     return static_cast<int>(tin.wParam);
 }
 
-int chayGiaoDienCuaSo() {
-    // DuLieu luon nam canh tep exe, ke ca khi mo tu Explorer hay shortcut.
-    wchar_t duongDan[32768];
-    DWORD n = GetModuleFileNameW(nullptr, duongDan, 32768);
-    if (n == 0 || n >= 32768) throw runtime_error("Không xác định được thư mục ứng dụng.");
-    wstring thuMuc(duongDan, n);
-    thuMuc = thuMuc.substr(0, thuMuc.find_last_of(L"\\/"));
-    if (!SetCurrentDirectoryW(thuMuc.c_str())) throw runtime_error("Không mở được thư mục ứng dụng.");
-    // Mot bo du lieu chi mo mot cua so, tranh hai phien ghi de don cua nhau.
-    wstring tenKhoa = L"Local\\PBL2_NhaHang_";
-    for (wchar_t c : thuMuc) tenKhoa += (c == L'\\' || c == L'/') ? L'_' : c;
-    struct KhoaUngDung {
-        HANDLE giaTri;
-        ~KhoaUngDung() { if (giaTri) CloseHandle(giaTri); }
-    } khoa{CreateMutexW(nullptr, FALSE, tenKhoa.c_str())};
-    if (!khoa.giaTri) throw runtime_error("Không tạo được khóa dữ liệu ứng dụng.");
-    if (GetLastError() == ERROR_ALREADY_EXISTS) {
-        MessageBoxW(nullptr, L"Chương trình đang mở. Hãy dùng cửa sổ hiện có và đăng xuất để chuyển tài khoản.",
-                    L"Nhà hàng", MB_OK | MB_ICONINFORMATION);
-        return 0;
-    }
-    // GDI+ phai song lau hon cua so (anh duoc giai phong trong WM_DESTROY).
-    struct PhienGdiPlus {
-        ULONG_PTR ma = 0;
-        PhienGdiPlus() {
-            Gdiplus::GdiplusStartupInput thietLap;
-            if (Gdiplus::GdiplusStartup(&ma, &thietLap, nullptr) != Gdiplus::Ok)
-                throw runtime_error("Không khởi tạo được bộ vẽ đồ họa Windows (GDI+).");
+int chayGiaoDienCuaSo(DichVuNhaHang& dichVu) {
+    try {
+        // DuLieu luon nam canh tep exe, ke ca khi mo tu Explorer hay shortcut.
+        wchar_t duongDan[32768];
+        DWORD n = GetModuleFileNameW(nullptr, duongDan, 32768);
+        if (n == 0 || n >= 32768) throw runtime_error("Không xác định được thư mục ứng dụng.");
+        wstring thuMuc(duongDan, n);
+        thuMuc = thuMuc.substr(0, thuMuc.find_last_of(L"\\/"));
+        if (!SetCurrentDirectoryW(thuMuc.c_str())) throw runtime_error("Không mở được thư mục ứng dụng.");
+        // Mot bo du lieu chi mo mot cua so, tranh hai phien ghi de don cua nhau.
+        wstring tenKhoa = L"Local\\PBL2_NhaHang_";
+        for (wchar_t c : thuMuc) tenKhoa += (c == L'\\' || c == L'/') ? L'_' : c;
+        struct KhoaUngDung {
+            HANDLE giaTri;
+            ~KhoaUngDung() { if (giaTri) CloseHandle(giaTri); }
+        } khoa{CreateMutexW(nullptr, FALSE, tenKhoa.c_str())};
+        if (!khoa.giaTri) throw runtime_error("Không tạo được khóa dữ liệu ứng dụng.");
+        if (GetLastError() == ERROR_ALREADY_EXISTS) {
+            MessageBoxW(nullptr, L"Chương trình đang mở. Hãy dùng cửa sổ hiện có và đăng xuất để chuyển tài khoản.",
+                        L"Nhà hàng", MB_OK | MB_ICONINFORMATION);
+            return 0;
         }
-        ~PhienGdiPlus() { Gdiplus::GdiplusShutdown(ma); }
-    } gdiPlus;
-    CuaSoNhaHang app;
-    return app.chay(GetModuleHandleW(nullptr), SW_SHOWDEFAULT);
+        // GDI+ phai song lau hon cua so (anh duoc giai phong trong WM_DESTROY).
+        struct PhienGdiPlus {
+            ULONG_PTR ma = 0;
+            PhienGdiPlus() {
+                Gdiplus::GdiplusStartupInput thietLap;
+                if (Gdiplus::GdiplusStartup(&ma, &thietLap, nullptr) != Gdiplus::Ok)
+                    throw runtime_error("Không khởi tạo được bộ vẽ đồ họa Windows (GDI+).");
+            }
+            ~PhienGdiPlus() { Gdiplus::GdiplusShutdown(ma); }
+        } gdiPlus;
+        CuaSoNhaHang app(dichVu);
+        return app.chay(GetModuleHandleW(nullptr), SW_SHOWDEFAULT);
+    } catch (const exception& loi) {
+        MessageBoxW(nullptr, rong(loi.what()).c_str(), L"Không mở được ứng dụng", MB_OK | MB_ICONERROR);
+        return 1;
+    }
 }

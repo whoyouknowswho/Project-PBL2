@@ -18,11 +18,7 @@ Toàn bộ dữ liệu được lưu gọn trong tệp `DuLieu/QuanLyNhaHang.db`
   ```powershell
   sqlite3 DuLieu/QuanLyNhaHang.db "SELECT ma, ten, gia, tonKho FROM ThucDon LIMIT 10;"
   ```
-- **Nạp lại dữ liệu mẫu** (1 quản lý `QUANLY`, 10 nhân viên `nhanvien01`–`nhanvien10`, 20 khách hàng `khachhang01`–`khachhang20`, 100 món ăn/nước uống — mật khẩu chung `123456789`):
-  ```powershell
-  Get-Content -Raw -Encoding UTF8 Module5_SQL/du_lieu_mau.sql | sqlite3 DuLieu/QuanLyNhaHang.db
-  ```
-  Danh sách tài khoản đầy đủ nằm trong [DanhSachTaiKhoan/TaiKhoan.txt](DanhSachTaiKhoan/TaiKhoan.txt).
+- **Tài khoản mẫu có sẵn trong `QuanLyNhaHang.db`** (1 quản lý `QUANLY`, 10 nhân viên `nhanvien01`–`nhanvien10`, 20 khách hàng `khachhang01`–`khachhang20`, 100 món ăn/nước uống — mật khẩu chung `123456789`): xem tại [DanhSachTaiKhoan/TaiKhoan.txt](DanhSachTaiKhoan/TaiKhoan.txt).
 
 ## Biên dịch
 
@@ -39,6 +35,6 @@ Cần MSYS2 / MinGW-w64 (`g++`, `windres`, `libsqlite3`) trong `PATH`:
 - **Module2_ThucDon**: Lớp cha `Mon`, `MonAn` (độ cay, món chay), `NuocUong` (size, đá).
 - **Module3_BanHang**: `HoaDon` và `ChiTietHoaDon` (tạm tính, giảm giá VIP, thành tiền).
 - **Module4_QuanLy**: Quản lý danh sách đối tượng trong bộ nhớ và tìm kiếm theo mã.
-- **Module5_SQL**: `KetNoiSqlite` đọc/ghi 6 bảng SQLite và tệp `du_lieu_mau.sql`.
+- **Module5_SQL**: `KetNoiSqlite` đọc/ghi 6 bảng SQLite.
 - **Module6_TaiKhoan**: Quản lý đăng nhập, phân quyền và đổi mật khẩu.
 - **Module7_CuaSo**: Giao diện Win32/GDI+ và lớp dịch vụ nghiệp vụ `DichVuNhaHang`.

@@ -1,0 +1,50 @@
+NU0001|Không|0
+NU0002|Không|0
+NU0003|Không|0
+NU0004|Kem muối|0
+NU0005|Cốt dừa & dừa khô|0
+NU0006|Không|0
+NU0007|Bọt sữa|0
+NU0008|Bọt sữa|0
+NU0009|Không|0
+NU0010|Bọt sữa|0
+NU0011|Miếng đào|0
+NU0012|Thạch vải|0
+NU0013|Không|0
+NU0014|Không|0
+NU0015|Trân châu đen|0
+NU0016|Thạch matcha|0
+NU0017|Trân châu trắng|0
+NU0018|Trân châu đen|0
+NU0019|Không|0
+NU0020|Không|0
+NU0021|Không|0
+NU0022|Không|0
+NU0023|Không|0
+NU0024|Không|0
+NU0025|Không|0
+NU0026|Không|0
+NU0027|Không|0
+NU0028|Không|0
+NU0029|Không|0
+NU0030|Không|0
+NU0031|Không|0
+NU0032|Cơm dừa|0
+NU0033|Không|0
+NU0034|Đậu xanh nghiền|0
+NU0035|Không|0
+NU0036|Không|0
+NU0037|Không|0
+NU0038|Mứt việt quất|0
+NU0039|Không|0
+NU0040|Trái cây tươi|0
+NU0041|Không|0
+NU0042|Không|0
+NU0043|Kem tươi|0
+NU0044|Kem tươi|0
+NU0045|Không|0
+NU0046|Không|0
+NU0047|Không|0
+NU0048|Không|0
+NU0049|Không|1
+NU0050|Không|1

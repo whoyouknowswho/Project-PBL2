@@ -1,4 +1,6 @@
 #include "LuoiMon.h"
+#include "../Module2_ThucDon/MonAn.h"
+#include "../Module2_ThucDon/NuocUong.h"
 #include <algorithm>
 
 using namespace std;
@@ -155,14 +157,7 @@ LRESULT CALLBACK thuTucLuoi(HWND h, UINT msg, WPARAM w, LPARAM l) {
             HDC dc = BeginPaint(h, &ps);
             RECT r;
             GetClientRect(h, &r);
-            HDC boNho = CreateCompatibleDC(dc);
-            HBITMAP anhDem = CreateCompatibleBitmap(dc, max(1, static_cast<int>(r.right)), max(1, static_cast<int>(r.bottom)));
-            HGDIOBJ cu = SelectObject(boNho, anhDem);
-            if (tt) veLuoi(h, boNho, *tt, ps.rcPaint);
-            BitBlt(dc, 0, 0, r.right, r.bottom, boNho, 0, 0, SRCCOPY);
-            SelectObject(boNho, cu);
-            DeleteObject(anhDem);
-            DeleteDC(boNho);
+            { BoDem dem(dc, r); if (tt) veLuoi(h, dem.dc, *tt, ps.rcPaint); }
             EndPaint(h, &ps);
             return 0;
         }
@@ -247,6 +242,25 @@ LRESULT CALLBACK thuTucLuoi(HWND h, UINT msg, WPARAM w, LPARAM l) {
     }
     return DefWindowProcW(h, msg, w, l);
 }
+}
+
+TheMon taoTheMonCoBan(int viTri, const Mon& mon, bool kemMa) {
+    TheMon t;
+    t.duLieu = viTri;
+    t.maMon = mon.getMa();
+    t.loaiMon = mon.getLoai();
+    t.tenMon = mon.getTen();
+    t.hinhAnh = mon.getHinhAnh();
+    t.ten = rong(mon.getTen());
+    t.gia = tien(mon.getGia());
+    if (const MonAn* a = dynamic_cast<const MonAn*>(&mon)) {
+        t.thongTin = L"Kèm: " + rong(a->getMonKem()) + L" · " + (a->laMonChay() ? L"Món chay" : L"Món mặn");
+    } else {
+        const NuocUong& n = dynamic_cast<const NuocUong&>(mon);
+        t.thongTin = L"Topping: " + rong(n.getToppingKem()) + L" · " + (n.getCoCon() ? L"Có cồn" : L"Không cồn");
+    }
+    if (kemMa) t.thongTin += L" · " + rong(mon.getMa());
+    return t;
 }
 
 HWND taoLuoiMon(HWND cha, int id, RECT vung, const BoFont* font, KhoAnh* anh) {

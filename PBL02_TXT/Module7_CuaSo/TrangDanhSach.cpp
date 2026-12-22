@@ -18,18 +18,21 @@ void CuaSoNhaHang::trangDanhSach() {
                khach ? L"Danh sách khách hàng" : L"Danh sách nhân viên",
                L"Chọn một dòng để xem và chỉnh sửa thông tin.");
     nhap(L"", TIM_KIEM, xBang + 24, BoCuc::Y0 + 52, rongBang - 48);
-    SendMessageW(o(TIM_KIEM), EM_SETCUEBANNER, TRUE,
-                 reinterpret_cast<LPARAM>(khach ? L"Tìm theo mã, tên, số điện thoại hoặc email"
-                                                : L"Tìm theo mã, tên hoặc số điện thoại"));
+    datGoiY(TIM_KIEM, khach ? L"Tìm theo mã, tên, số điện thoại hoặc email"
+                            : L"Tìm theo mã, tên hoặc số điện thoại");
     vector<pair<wstring, int>> cot;
     if (khach) cot = {{L"Mã KH", 84}, {L"Họ tên", 160}, {L"Điện thoại", 120}, {L"Giới tính", 92}, {L"Điểm", 66}, {L"Hạng VIP", 104}};
-    else cot = {{L"Mã NV", 84}, {L"Họ tên", 170}, {L"Điện thoại", 120}, {L"Chức vụ", 120}, {L"Tổng lương", 130}};
+    else cot = {{L"Mã NV", 76}, {L"Họ tên", 150}, {L"Chức vụ", 104}, {L"Công", 56}, {L"Nghỉ", 56}, {L"Tổng lương", 124}};
     bang(BANG_CHINH, xBang + 16, BoCuc::Y0 + 132, rongBang - 32, day - BoCuc::Y0 - 148, cot, khach ? 5 : -1);
     if (khach) canCot(BANG_CHINH, 4, LVCFMT_RIGHT);
-    else canCot(BANG_CHINH, 4, LVCFMT_RIGHT);
+    else {
+        canCot(BANG_CHINH, 3, LVCFMT_CENTER);
+        canCot(BANG_CHINH, 4, LVCFMT_CENTER);
+        canCot(BANG_CHINH, 5, LVCFMT_RIGHT);
+    }
 
     int x = xForm + 24, w = rongForm - 48, nua = (w - 16) / 2, y = BoCuc::Y0;
-    themThe({xForm, y, phai, y + 480});
+    themThe({xForm, y, phai, y + (khach ? 480 : 548)});
     themDauThe(x, y + 20, w, Icon::HO_SO, L"Sửa / Xóa thông tin", L"Chọn một dòng bên trái để chỉnh sửa hoặc xóa.");
     if (khach) {
         nhap(L"Mã khách hàng (tự động)", O_MA, x, y + 76, nua);
@@ -38,7 +41,7 @@ void CuaSoNhaHang::trangDanhSach() {
         nhap(L"Mã nhân viên (tự động)", O_MA, x, y + 76, nua);
         nhap(L"Chức vụ", O_CHUCVU, x + nua + 16, y + 76, w - nua - 16);
     }
-    SendMessageW(o(O_MA), EM_SETREADONLY, TRUE, 0);
+    chiDoc(O_MA);
     nhap(L"Họ và tên", O_TEN, x, y + 148, w);
     nhap(L"Điện thoại", O_SDT, x, y + 220, nua);
     chon(L"Giới tính", O_GIOITINH, x + nua + 16, y + 220, w - nua - 16, {L"Nam", L"Nữ", L"Khác"});
@@ -47,16 +50,21 @@ void CuaSoNhaHang::trangDanhSach() {
     } else {
         nhap(L"Lương cơ bản (đ)", O_LUONG, x, y + 292, nua, L"0");
         nhap(L"Phụ cấp (đ)", O_PHUCAP, x + nua + 16, y + 292, w - nua - 16, L"0");
+        nhap(L"Ngày công (0–31)", O_NGAYCONG, x, y + 362, nua, L"26");
+        nhap(L"Ngày nghỉ (0–31)", O_NGAYNGHI, x + nua + 16, y + 362, w - nua - 16, L"0");
     }
-    nut(L"Lưu sửa đổi", NUT_LUU, x, y + 380, w - 112, KieuNut::Chinh, Icon::LUU);
-    nut(L"Xóa", NUT_XOA, x + w - 100, y + 380, 100, KieuNut::NguyHiem, Icon::XOA);
-    nhan(L"Thêm mới nhân viên/khách hàng tại mục Tạo tài khoản.", x, y + 436, w);
+    int yNut = khach ? (y + 380) : (y + 444);
+    nut(L"Lưu sửa đổi", NUT_LUU, x, yNut, w - 112, KieuNut::Chinh, Icon::LUU);
+    nut(L"Xóa", NUT_XOA, x + w - 100, yNut, 100, KieuNut::NguyHiem, Icon::XOA);
+    nhan(L"Thêm mới nhân viên/khách hàng tại mục Tạo tài khoản.", x, yNut + 56, w);
     EnableWindow(o(NUT_LUU), !maDangSua.empty());
     EnableWindow(o(NUT_XOA), !maDangSua.empty());
 }
 
 void CuaSoNhaHang::napBang() {
     if (trangHienTai == THUC_DON) { napThucDonAnh(); return; }
+    if (trangHienTai == BAN_AN) { napBanAn(); return; }
+    if (trangHienTai == PHAN_CONG) { napPhanCong(); return; }
     bool cu = dangVeBang;
     dangVeBang = true;
     ListView_DeleteAllItems(o(BANG_CHINH));
@@ -74,8 +82,8 @@ void CuaSoNhaHang::napBang() {
         for (size_t i = 0; i < ds.size(); i++) {
             const NhanVien& n = ds[i];
             if (!khopTuKhoa(n.getMa() + " " + n.getTen() + " " + n.getSoDienThoai(), tuKhoa)) continue;
-            dongBang(BANG_CHINH, {rong(n.getMa()), rong(n.getTen()), rong(n.getSoDienThoai()), rong(n.getChucVu()),
-                                  tien(n.tinhLuong())}, static_cast<int>(i));
+            dongBang(BANG_CHINH, {rong(n.getMa()), rong(n.getTen()), rong(n.getChucVu()),
+                                  so(n.getSoNgayCong()), so(n.getSoNgayNghi()), tien(n.tinhLuong())}, static_cast<int>(i));
         }
     }
     dangVeBang = cu;
@@ -98,6 +106,8 @@ void CuaSoNhaHang::chonDong() {
             gan(O_CHUCVU, rong(n.getChucVu()));
             gan(O_LUONG, so(n.getLuongCoBan()));
             gan(O_PHUCAP, so(n.getPhuCap()));
+            gan(O_NGAYCONG, so(n.getSoNgayCong()));
+            gan(O_NGAYNGHI, so(n.getSoNgayNghi()));
         }
         maDangSua = nguoi->getMa();
         gan(O_MA, rong(maDangSua));
@@ -119,17 +129,21 @@ void CuaSoNhaHang::chonDong() {
         const MonAn* a = dynamic_cast<const MonAn*>(&m);
         if (a) {
             chonMuc(O_LOAI, 0);
-            gan(O_CAY, so(a->getDoCay()));
+            gan(O_CAY, rong(a->getMonKem()));
             datDanhDau(O_CHAY, a->laMonChay());
         } else {
             const NuocUong& n = dynamic_cast<const NuocUong&>(m);
             chonMuc(O_LOAI, 1);
-            int size = 1;
-            if (n.getSizeLy() == "S") size = 0;
-            if (n.getSizeLy() == "L") size = 2;
-            chonMuc(O_SIZE, size);
+            gan(O_CAY, rong(n.getToppingKem()));
+            datDanhDau(O_CHAY, n.getCoCon());
         }
         doiLoaiMon();
+    } else if (trangHienTai == BAN_AN) {
+        chonBanAn();
+        return;
+    } else if (trangHienTai == PHAN_CONG) {
+        chonPhanCong();
+        return;
     } else if (trangHienTai == DON_DAT) {
         chiTietDonDat();
         return;
@@ -139,7 +153,7 @@ void CuaSoNhaHang::chonDong() {
     } else {
         return;
     }
-    SendMessageW(o(O_MA), EM_SETREADONLY, TRUE, 0);
+    chiDoc(O_MA);
     EnableWindow(o(NUT_LUU), TRUE);
     EnableWindow(o(NUT_XOA), TRUE);
     InvalidateRect(cuaSo, nullptr, FALSE);
@@ -157,8 +171,28 @@ void CuaSoNhaHang::luuBieuMau() {
         dichVu.luuKhachHang(k, themMoi);
     } else if (trangHienTai == NHAN_VIEN) {
         double luong = soNhap(O_LUONG, "Lương"), phuCap = soNhap(O_PHUCAP, "Phụ cấp");
-        NhanVien n(ma, duLieu(O_TEN), duLieu(O_SDT), duLieu(O_GIOITINH), duLieu(O_CHUCVU), luong, phuCap);
+        int ngayCong = static_cast<int>(soNhap(O_NGAYCONG, "Ngày công", true));
+        int ngayNghi = static_cast<int>(soNhap(O_NGAYNGHI, "Ngày nghỉ", true));
+        NhanVien n(ma, duLieu(O_TEN), duLieu(O_SDT), duLieu(O_GIOITINH), duLieu(O_CHUCVU), luong, phuCap, ngayCong, ngayNghi);
         dichVu.luuNhanVien(n, themMoi);
+    } else if (trangHienTai == BAN_AN) {
+        Ban b;
+        b.maBan = ma;
+        b.tenBan = duLieu(O_TEN);
+        b.soGhe = static_cast<int>(soNhap(O_SOGHE, "Số ghế", true));
+        if (!themMoi) {
+            for (const Ban& cu : dichVu.danhSachBan())
+                if (cu.maBan == ma) { b.trangThai = cu.trangThai; break; }
+        }
+        ma = dichVu.luuBan(b, themMoi);
+        gan(O_MA, rong(ma));
+    } else if (trangHienTai == PHAN_CONG) {
+        int idxNV = luaChon(O_PC_NV);
+        if (idxNV < 0 || static_cast<size_t>(idxNV) >= dsMaNvPhanCong.size())
+            throw runtime_error("Hãy chọn nhân viên cần phân công.");
+        PhanCong pc{ma, dsMaNvPhanCong[idxNV], duLieu(O_PC_NHIEMVU), duLieu(O_PC_NGAY)};
+        ma = dichVu.luuPhanCong(pc, themMoi);
+        gan(O_MA, rong(ma));
     } else if (trangHienTai == THUC_DON) {
         DuLieuMon m;
         m.ma = ma;
@@ -167,12 +201,13 @@ void CuaSoNhaHang::luuBieuMau() {
         m.tonKho = static_cast<int>(soNhap(O_TON, "Tồn kho", true));
         if (luaChon(O_LOAI) == 0) {
             m.loai = "Mon an";
-            m.doCay = static_cast<int>(soNhap(O_CAY, "Độ cay", true));
+            m.monKem = duLieu(O_CAY);
+            m.monChay = daDanhDau(O_CHAY);
         } else {
             m.loai = "Nuoc uong";
+            m.toppingKem = duLieu(O_CAY);
+            m.coCon = daDanhDau(O_CHAY);
         }
-        m.sizeLy = duLieu(O_SIZE);
-        m.monChay = daDanhDau(O_CHAY);
         m.hinhAnh = anhDangChon;
         ma = dichVu.luuMon(m, themMoi);
         gan(O_MA, rong(ma));
@@ -180,7 +215,7 @@ void CuaSoNhaHang::luuBieuMau() {
     }
     maDangSua = ma;
     napBang();
-    SendMessageW(o(O_MA), EM_SETREADONLY, TRUE, 0);
+    chiDoc(O_MA);
     EnableWindow(o(NUT_XOA), TRUE);
     doiLoaiMon();
     InvalidateRect(cuaSo, nullptr, FALSE);
@@ -193,6 +228,8 @@ void CuaSoNhaHang::xoaBanGhi() {
     if (trangHienTai == KHACH_HANG) dichVu.xoaKhachHang(maDangSua);
     if (trangHienTai == NHAN_VIEN) dichVu.xoaNhanVien(maDangSua);
     if (trangHienTai == THUC_DON) dichVu.xoaMon(maDangSua);
+    if (trangHienTai == BAN_AN) dichVu.xoaBan(maDangSua);
+    if (trangHienTai == PHAN_CONG) dichVu.xoaPhanCong(maDangSua);
     hienTrang(trangHienTai);
     thanhCong(L"Đã xóa bản ghi.");
 }

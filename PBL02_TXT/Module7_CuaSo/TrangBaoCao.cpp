@@ -10,18 +10,19 @@ const int CAO_LOC = 116, CAO_SO_LIEU = 104;
 void CuaSoNhaHang::trangBaoCao() {
     int x = BoCuc::X0, y = BoCuc::Y0, phai = phaiNoiDung(), day = dayNoiDung();
     themThe({x, y, phai, y + CAO_LOC});
-    int rongChip = 104 + 120 + 100 + 24;
-    int rongO = phai - x - 48 - 132 - 24 - rongChip;
-    nhap(L"Ngày / tháng cần xem", LOC_BAO_CAO, x + 24, y + 12, rongO, rong(phamViBaoCao));
-    SendMessageW(o(LOC_BAO_CAO), EM_SETCUEBANNER, TRUE, reinterpret_cast<LPARAM>(L"dd/mm/yyyy hoặc mm/yyyy"));
-    nut(L"Áp dụng", NUT_BAOCAO, x + 24 + rongO + 12, y + 36, 120, KieuNut::Chinh);
+    int rongChip = 96 + 112 + 88 + 20;
+    int rongCon = phai - x - 48 - 110 - 20 - rongChip - 12;
+    int rongO = max(130, rongCon / 2);
+    nhap(L"Từ ngày (hoặc mm/yyyy)", LOC_BAO_CAO, x + 24, y + 12, rongO, rong(phamViBaoCao));
+    datGoiY(LOC_BAO_CAO, L"dd/mm/yyyy hoặc mm/yyyy");
+    nhap(L"Đến ngày (tùy chọn)", LOC_DEN_NGAY, x + 24 + rongO + 12, y + 12, rongO, rong(denNgayBaoCao));
+    datGoiY(LOC_DEN_NGAY, L"dd/mm/yyyy");
+    nut(L"Áp dụng", NUT_BAOCAO, x + 24 + 2 * rongO + 24, y + 36, 108, KieuNut::Chinh);
     int xc = phai - 24 - rongChip;
-    nut(L"Hôm nay", NUT_BC_HOMNAY, xc, y + 38, 104, KieuNut::Chip, 0, 36);
-    nut(L"Tháng này", NUT_BC_THANG, xc + 116, y + 38, 120, KieuNut::Chip, 0, 36);
-    nut(L"Tất cả", NUT_BC_TATCA, xc + 248, y + 38, 100, KieuNut::Chip, 0, 36);
-    HWND ky = nhan(L"", x + 24, y + 86, (phai - x) / 2 - 24, false, NHAN_KY_BAOCAO);
-    SendMessageW(ky, WM_SETFONT, reinterpret_cast<WPARAM>(font.nhoDam), TRUE);
-    mauChuNhan[ky] = Mau::CHINH;
+    nut(L"Hôm nay", NUT_BC_HOMNAY, xc, y + 38, 96, KieuNut::Chip, 0, 36);
+    nut(L"Tháng này", NUT_BC_THANG, xc + 106, y + 38, 112, KieuNut::Chip, 0, 36);
+    nut(L"Tất cả", NUT_BC_TATCA, xc + 228, y + 38, 88, KieuNut::Chip, 0, 36);
+    nhanDam(L"", x + 24, y + 86, (phai - x) / 2 - 24, NHAN_KY_BAOCAO, Mau::CHINH);
     HWND tong = tao(L"STATIC", L"", SS_RIGHT | SS_ENDELLIPSIS | SS_NOPREFIX | SS_CENTERIMAGE, O_TONG,
                     (x + phai) / 2, y + 86, (phai - x) / 2 - 24, 20);
     SendMessageW(tong, WM_SETFONT, reinterpret_cast<WPARAM>(font.nho), TRUE);
@@ -44,8 +45,10 @@ void CuaSoNhaHang::trangBaoCao() {
 
 void CuaSoNhaHang::napBaoCao() {
     // Chi thay ket qua dang hien sau khi bo loc da duoc kiem tra thanh cong.
-    BaoCaoKinhDoanh ketQua = dichVu.baoCao(duLieu(LOC_BAO_CAO));
-    phamViBaoCao = duLieu(LOC_BAO_CAO);
+    string tu = duLieu(LOC_BAO_CAO), den = duLieu(LOC_DEN_NGAY);
+    BaoCaoKinhDoanh ketQua = dichVu.baoCaoTheoKhoang(tu, den);
+    phamViBaoCao = tu;
+    denNgayBaoCao = den;
     baoCaoHienTai = ketQua;
     hoaDonBaoCao = ketQua.hoaDon;
     reverse(hoaDonBaoCao.begin(), hoaDonBaoCao.end());
@@ -64,14 +67,18 @@ void CuaSoNhaHang::napBaoCao() {
         dongBang(BANG_TON, {rong(mon->getTen()), mon->getTonKho() == 0 ? L"Hết hàng" : so(mon->getTonKho())}, canNhap++);
     }
     if (canNhap == 0) dongBang(BANG_TON, {L"Tồn kho ổn định", L""}, -1);
-    gan(NHAN_KY_BAOCAO, L"Đang xem: " + kyBaoCao(phamViBaoCao));
+    wstring nhanKy = (!phamViBaoCao.empty() && !denNgayBaoCao.empty())
+                         ? (L"Từ " + rong(phamViBaoCao) + L" đến " + rong(denNgayBaoCao))
+                         : kyBaoCao(phamViBaoCao.empty() ? denNgayBaoCao : phamViBaoCao);
+    gan(NHAN_KY_BAOCAO, L"Đang xem: " + nhanKy);
     gan(O_TONG, L"Hiển thị " + to_wstring(hoaDonBaoCao.size()) + L" hóa đơn  ·  " + to_wstring(canNhap) +
                 L" món cần nhập thêm  ·  Doanh thu đã trừ giảm giá thành viên.");
     EnableWindow(o(NUT_HOADON), FALSE);
     for (int id : {NUT_BC_HOMNAY, NUT_BC_THANG, NUT_BC_TATCA}) {
-        bool chon = (id == NUT_BC_HOMNAY && phamViBaoCao == homNay()) ||
-                    (id == NUT_BC_THANG && phamViBaoCao == homNay().substr(3)) ||
-                    (id == NUT_BC_TATCA && phamViBaoCao.empty());
+        bool chon = denNgayBaoCao.empty() &&
+                    ((id == NUT_BC_HOMNAY && phamViBaoCao == homNay()) ||
+                     (id == NUT_BC_THANG && phamViBaoCao == homNay().substr(3)) ||
+                     (id == NUT_BC_TATCA && phamViBaoCao.empty()));
         datKieuNut(id, chon ? KieuNut::ChipChon : KieuNut::Chip);
     }
     dangVeBang = cu;

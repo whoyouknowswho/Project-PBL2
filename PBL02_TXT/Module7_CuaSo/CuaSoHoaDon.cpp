@@ -95,11 +95,9 @@ void veO(HDC dc, const BoFont& f, const wstring& nhan, const wstring& giaTri, RE
 void veHoaDon(HDC dich, CuaSoHoaDon& cs) {
     const BoFont& f = *cs.font;
     int w = cs.rong, h = cs.cao;
-    HDC dc = CreateCompatibleDC(dich);
-    HBITMAP anh = CreateCompatibleBitmap(dich, max(1, w), max(1, h));
-    HGDIOBJ anhCu = SelectObject(dc, anh);
-    RECT toan = {0, 0, w, h};
-    toNen(dc, toan, Mau::NEN);
+    BoDem dem(dich, {0, 0, max(1, w), max(1, h)});
+    HDC dc = dem.dc;
+    toNen(dc, {0, 0, w, h}, Mau::NEN);
     veThe(dc, {24, 20, w - 24, h - 72}, 18);
 
     // Dau bien lai.
@@ -144,11 +142,6 @@ void veHoaDon(HDC dich, CuaSoHoaDon& cs) {
     veHinhBoGoc(dc, tong, 12, Mau::PHU_NEN);
     veChu(dc, L"TỔNG TIỀN", {tong.left + 16, tong.top, tong.left + 140, tong.bottom}, f.nhoDam, Mau::PHU_CHU);
     veChu(dc, tien(cs.hoaDon.tongTien()), {tong.left + 120, tong.top, tong.right - 16, tong.bottom}, f.so, Mau::CHINH, DT_RIGHT);
-
-    BitBlt(dich, 0, 0, w, h, dc, 0, 0, SRCCOPY);
-    SelectObject(dc, anhCu);
-    DeleteObject(anh);
-    DeleteDC(dc);
 }
 
 LRESULT CALLBACK thuTucHoaDon(HWND h, UINT tin, WPARAM w, LPARAM l) {

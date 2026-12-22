@@ -78,4 +78,14 @@ void veVongTron(HDC dc, int cx, int cy, int banKinh, COLORREF mau, BYTE alpha = 
 void veDuong(HDC dc, int x1, int y1, int x2, int y2, COLORREF mau, float doDay = 1.0f);
 void toNen(HDC dc, RECT vung, COLORREF mau);
 
+// Bo dem ve RAII dung chung: ve vao bitmap tam roi chep mot lan de chong nhap nhay.
+struct BoDem {
+    HDC dich, dc;
+    HBITMAP anh;
+    HGDIOBJ cu;
+    RECT vung;
+    BoDem(HDC d, RECT r);
+    ~BoDem();
+};
+
 #endif

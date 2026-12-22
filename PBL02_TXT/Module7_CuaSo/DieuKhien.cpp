@@ -18,11 +18,7 @@ LRESULT CALLBACK locKyTuNhapSo(HWND edit, UINT msg, WPARAM w, LPARAM l, UINT_PTR
     if (laOSoThuc(id) && kyTu == L'.') {
         DWORD dau = 0, cuoi = 0;
         SendMessageW(edit, EM_GETSEL, reinterpret_cast<WPARAM>(&dau), reinterpret_cast<LPARAM>(&cuoi));
-        int n = GetWindowTextLengthW(edit);
-        wstring hienTai(static_cast<size_t>(n) + 1, L'\0');
-        GetWindowTextW(edit, &hienTai[0], n + 1);
-        hienTai.resize(n);
-        size_t cham = hienTai.find(L'.');
+        size_t cham = chuCuaSo(edit).find(L'.');
         if (cham == wstring::npos || (cham >= dau && cham < cuoi)) return DefSubclassProc(edit, msg, w, l);
     }
     if (id == O_NGAY && kyTu == L'/') return DefSubclassProc(edit, msg, w, l);
@@ -38,27 +34,6 @@ map<HWND, KieuBang>& dsBang() {
     static map<HWND, KieuBang> ds;
     return ds;
 }
-
-// Bo dem ve: ve vao bitmap tam roi chep mot lan de khong nhap nhay.
-struct BoDem {
-    HDC dich, dc;
-    HBITMAP anh;
-    HGDIOBJ cu;
-    RECT vung;
-    BoDem(HDC d, RECT r) : dich(d), vung(r) {
-        dc = CreateCompatibleDC(d);
-        anh = CreateCompatibleBitmap(d, max(1, static_cast<int>(r.right - r.left)), max(1, static_cast<int>(r.bottom - r.top)));
-        cu = SelectObject(dc, anh);
-        SetViewportOrgEx(dc, -r.left, -r.top, nullptr);
-    }
-    ~BoDem() {
-        SetViewportOrgEx(dc, 0, 0, nullptr);
-        BitBlt(dich, vung.left, vung.top, vung.right - vung.left, vung.bottom - vung.top, dc, 0, 0, SRCCOPY);
-        SelectObject(dc, cu);
-        DeleteObject(anh);
-        DeleteDC(dc);
-    }
-};
 
 // Tieu de bang tu ve: nen kem nhat, chu in hoa nho.
 LRESULT CALLBACK thuTucTieuDe(HWND h, UINT msg, WPARAM w, LPARAM l, UINT_PTR id, DWORD_PTR thamSo) {
@@ -161,10 +136,10 @@ void mauHuyHieu(const wstring& chu, COLORREF& nen, COLORREF& mauChu) {
     mauChu = Mau::PHU_CHU;
     if (chu == L"Hết hàng" || chu == L"Đã hết món") { nen = Mau::LOI_NEN; mauChu = Mau::LOI; }
     else if (chu == L"Đã hủy" || chu == L"Bạc") { nen = Mau::XAM_NEN; mauChu = Mau::CHU_NHAN; }
-    else if (chu == L"Sắp hết" || chu == L"Chờ xử lý" || chu == L"Vàng" || laSo(chu)) {
+    else if (chu == L"Sắp hết" || chu == L"Chờ xử lý" || chu == L"Vàng" || chu == L"Có người" || laSo(chu)) {
         nen = Mau::CANH_BAO_NEN; mauChu = Mau::CANH_BAO;
     }
-    else if (chu == L"Đã thanh toán") { nen = Mau::TOT_NEN; mauChu = Mau::TOT; }
+    else if (chu == L"Đã thanh toán" || chu == L"Bàn trống") { nen = Mau::TOT_NEN; mauChu = Mau::TOT; }
     else if (chu == L"Kim cương") { nen = RGB(232,240,252); mauChu = RGB(52,92,170); }
 }
 
@@ -224,23 +199,9 @@ LRESULT veDongBang(NMLVCUSTOMDRAW* ve, const BoFont& font, const VeOTuyChinh& ve
 // ---------------------------------------------------------------- Truy cap dieu khien
 
 HWND CuaSoNhaHang::o(int id) const { return GetDlgItem(cuaSo, id); }
-
-wstring CuaSoNhaHang::chu(int id) const {
-    HWND h = o(id);
-    if (!h) return L"";
-    int n = GetWindowTextLengthW(h);
-    wstring ketQua(static_cast<size_t>(n) + 1, L'\0');
-    GetWindowTextW(h, &ketQua[0], n + 1);
-    ketQua.resize(n);
-    return ketQua;
-}
-
+wstring CuaSoNhaHang::chu(int id) const { return chuCuaSo(o(id)); }
 string CuaSoNhaHang::duLieu(int id) const { return hep(chu(id)); }
-
-void CuaSoNhaHang::gan(int id, const wstring& giaTri) {
-    HWND h = o(id);
-    if (h) SetWindowTextW(h, giaTri.c_str());
-}
+void CuaSoNhaHang::gan(int id, const wstring& giaTri) { if (HWND h = o(id)) SetWindowTextW(h, giaTri.c_str()); }
 
 int CuaSoNhaHang::luaChon(int id) const { return static_cast<int>(SendMessageW(o(id), CB_GETCURSEL, 0, 0)); }
 
@@ -299,16 +260,28 @@ HWND CuaSoNhaHang::nhan(const wstring& noiDung, int x, int y, int w, bool dam, i
     return nhanMoi;
 }
 
+HWND CuaSoNhaHang::nhanDam(const wstring& noiDung, int x, int y, int w, int id, COLORREF mau) {
+    HWND h = nhan(noiDung, x, y, w, false, id);
+    SendMessageW(h, WM_SETFONT, reinterpret_cast<WPARAM>(font.nhoDam), TRUE);
+    mauChuNhan[h] = mau;
+    return h;
+}
+
+void CuaSoNhaHang::datGoiY(int id, const wchar_t* goiY) {
+    if (HWND h = o(id)) SendMessageW(h, EM_SETCUEBANNER, TRUE, reinterpret_cast<LPARAM>(goiY));
+}
+
+void CuaSoNhaHang::chiDoc(int id) {
+    if (HWND h = o(id)) SendMessageW(h, EM_SETREADONLY, TRUE, 0);
+}
+
 HWND CuaSoNhaHang::nhap(const wstring& ten, int id, int x, int y, int w, const wstring& giaTri, bool matKhau) {
-    if (!ten.empty()) {
-        HWND nhanO = nhan(ten, x, y, w);
-        SendMessageW(nhanO, WM_SETFONT, reinterpret_cast<WPARAM>(font.nhoDam), TRUE);
-        mauChuNhan[nhanO] = Mau::CHU_NHAN;
-    }
+    if (!ten.empty()) nhanDam(ten, x, y, w);
     khungNhap[id] = {x, y + 24, x + w, y + 64};
     DWORD kieu = WS_TABSTOP | ES_AUTOHSCROLL;
     if (matKhau) kieu |= ES_PASSWORD;
-    if (id == O_SDT || id == O_DIEM || id == O_TON || id == O_CAY || id == O_NHAPKHO || id == O_SOLUONG)
+    if (id == O_SDT || id == O_DIEM || id == O_TON || id == O_NHAPKHO || id == O_SOLUONG ||
+        id == O_NGAYCONG || id == O_NGAYNGHI || id == O_SOGHE)
         kieu |= ES_NUMBER;
     int le = id == TIM_KIEM ? 40 : 12;
     HWND h = tao(L"EDIT", giaTri, kieu, id, x + le, y + 24 + 10, w - le - 12, 20);
@@ -322,11 +295,7 @@ HWND CuaSoNhaHang::nhap(const wstring& ten, int id, int x, int y, int w, const w
 }
 
 HWND CuaSoNhaHang::chon(const wstring& ten, int id, int x, int y, int w, const vector<wstring>& cacMuc) {
-    if (!ten.empty()) {
-        HWND nhanO = nhan(ten, x, y, w);
-        SendMessageW(nhanO, WM_SETFONT, reinterpret_cast<WPARAM>(font.nhoDam), TRUE);
-        mauChuNhan[nhanO] = Mau::CHU_NHAN;
-    }
+    if (!ten.empty()) nhanDam(ten, x, y, w);
     HWND h = tao(WC_COMBOBOXW, L"", WS_TABSTOP | WS_VSCROLL | CBS_DROPDOWNLIST | CBS_OWNERDRAWFIXED | CBS_HASSTRINGS,
                  id, x, y + 24, w, 320);
     for (const wstring& muc : cacMuc) SendMessageW(h, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(muc.c_str()));
@@ -488,10 +457,7 @@ void CuaSoNhaHang::veNut(const DRAWITEMSTRUCT* ve) {
     bool khoa = (ve->itemState & ODS_DISABLED) != 0;
     bool re = nutDangRe == h && !khoa;
     bool tieuDiem = (ve->itemState & ODS_FOCUS) && !(ve->itemState & ODS_NOFOCUSRECT);
-    int doDai = GetWindowTextLengthW(h);
-    wstring noiDung(static_cast<size_t>(doDai) + 1, L'\0');
-    GetWindowTextW(h, &noiDung[0], doDai + 1);
-    noiDung.resize(doDai);
+    wstring noiDung = chuCuaSo(h);
     BoDem dem(ve->hDC, r);
     HDC dc = dem.dc;
     toNen(dc, r, mauNenTai(h));

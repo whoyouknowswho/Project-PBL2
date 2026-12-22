@@ -1,4 +1,5 @@
 #include "Mon.h"
+#include "../Module5_LuuTru/LuuTruTxt.h"
 
 Mon::Mon(string maMon, string tenMon, double giaMon, int soLuongTon)
     : ma(maMon), ten(tenMon), gia(giaMon), tonKho(soLuongTon) {}
@@ -18,4 +19,9 @@ bool Mon::truTonKho(int soLuong) {
 
 void Mon::congTonKho(int soLuong) {
     if (soLuong > 0) tonKho += soLuong;
+}
+
+vector<string> Mon::cacCot() const {
+    return {ma, getLoai() == "Nuoc uong" ? "NUOC" : "MONAN", ten,
+            LuuTru::dinhDangSo(gia), to_string(tonKho), hinhAnh};
 }

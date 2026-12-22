@@ -1,0 +1,10 @@
+PC0001|NV0001|Trực quầy thu ngân và đối chiếu doanh thu cuối ca|01/12/2026
+PC0002|NV0002|Phục vụ khu vực bàn B01 - B05|01/12/2026
+PC0003|NV0003|Đứng bếp chính chế biến món nước và lẩu|01/12/2026
+PC0004|NV0004|Pha chế cà phê, trà và kiểm soát quầy nước|01/12/2026
+PC0005|NV0005|Sơ chế nguyên liệu và hỗ trợ bếp nóng|01/12/2026
+PC0006|NV0006|Trực thu ngân ca tối và xử lý đơn khách đặt|01/12/2026
+PC0007|NV0007|Phục vụ khu vực bàn B06 - B10|01/12/2026
+PC0008|NV0008|Phục vụ khu vực bàn B11 - B16 và đón khách|01/12/2026
+PC0009|NV0009|Giám sát ca làm việc và kiểm tra tồn kho thực đơn|01/12/2026
+PC0010|NV0010|Pha chế đồ uống ca tối và chuẩn bị topping|01/12/2026

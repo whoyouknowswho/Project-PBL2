@@ -23,9 +23,9 @@ void CuaSoNhaHang::trangDonDat() {
     themDauThe(x + 24, y + 20, xNut - x - 48, Icon::DON_DAT, khach ? L"Đơn đặt của tôi" : L"Danh sách đơn",
                L"Chỉ đơn chờ mới được hủy hoặc thanh toán.");
     bang(BANG_CHINH, x + 12, y + 76, phai - x - 24, caoTren - 88,
-         {{L"Mã đơn", 95}, {L"Ngày đặt", 110}, {L"Khách hàng", 130}, {L"Trạng thái", 150},
-          {L"Tạm tính sau giảm", 170}, {L"Hóa đơn", 150}}, 3);
-    canCot(BANG_CHINH, 4, LVCFMT_RIGHT);
+         {{L"Mã đơn", 85}, {L"Ngày đặt", 104}, {L"Khách hàng", 112}, {L"Bàn", 76},
+          {L"Trạng thái", 138}, {L"Tạm tính sau giảm", 155}, {L"Hóa đơn", 136}}, 4);
+    canCot(BANG_CHINH, 5, LVCFMT_RIGHT);
 
     int yDuoi = y + caoTren + BoCuc::KHOANG;
     themThe({x, yDuoi, phai, day});
@@ -38,8 +38,9 @@ void CuaSoNhaHang::trangDonDat() {
 
     for (size_t i = 0; i < donDatHienThi.size(); i++) {
         const DonDatMon& don = donDatHienThi[i];
+        wstring tenBan = don.duTinh.getMaBan().empty() ? L"Mang về" : rong(don.duTinh.getMaBan());
         dongBang(BANG_CHINH, {rong(don.duTinh.getMa()), rong(don.duTinh.getNgayLap()), rong(don.duTinh.getMaKhachHang()),
-                              tenTrangThaiDon(don.trangThai), tien(don.duTinh.tongTien()), rong(don.maHoaDon)},
+                              tenBan, tenTrangThaiDon(don.trangThai), tien(don.duTinh.tongTien()), rong(don.maHoaDon)},
                  static_cast<int>(i));
     }
     EnableWindow(o(NUT_HUY_DON), FALSE);
@@ -63,7 +64,7 @@ void CuaSoNhaHang::xuLyDonDat(int id) {
         HoaDon duTinh = dichVu.duTinhDatMon(gioHang);
         if (!xacNhan(L"Gửi đơn với số tiền tạm tính " + tien(duTinh.tongTien()) +
                      L"?\nGiá, ưu đãi và tồn kho được xác nhận lại khi thanh toán tại nhà hàng.")) return;
-        string ma = dichVu.datMon(homNay(), gioHang);
+        string ma = dichVu.datMon(homNay(), gioHang, banDaChon());
         gioHang.clear();
         hienTrang(DON_DAT);
         thanhCong(L"Đã gửi đơn " + rong(ma) + L". Nhân viên sẽ tiếp nhận đơn của bạn.");

@@ -1,4 +1,5 @@
 #include "TienIch.h"
+#include <cctype>
 #include <cmath>
 #include <iomanip>
 #include <sstream>
@@ -6,11 +7,26 @@
 using namespace std;
 
 namespace {
+bool chua(const wstring& s, const wchar_t* tu) { return s.find(tu) != wstring::npos; }
+}
+
 wstring chuThuong(wstring s) {
     if (!s.empty()) CharLowerBuffW(&s[0], static_cast<DWORD>(s.size()));
     return s;
 }
-bool chua(const wstring& s, const wchar_t* tu) { return s.find(tu) != wstring::npos; }
+
+wstring catKhoangTrang(wstring s) {
+    size_t dau = s.find_first_not_of(L" \t");
+    return dau == wstring::npos ? L"" : s.substr(dau, s.find_last_not_of(L" \t") - dau + 1);
+}
+
+wstring chuCuaSo(HWND h) {
+    if (!h) return L"";
+    int n = GetWindowTextLengthW(h);
+    wstring kq(static_cast<size_t>(n) + 1, L'\0');
+    GetWindowTextW(h, &kq[0], n + 1);
+    kq.resize(n);
+    return kq;
 }
 
 wstring rong(const string& utf8) {
@@ -23,11 +39,9 @@ wstring rong(const string& utf8) {
 
 string hep(const wstring& unicode) {
     if (unicode.empty()) return "";
-    int n = WideCharToMultiByte(CP_UTF8, 0, unicode.data(), static_cast<int>(unicode.size()),
-                                nullptr, 0, nullptr, nullptr);
+    int n = WideCharToMultiByte(CP_UTF8, 0, unicode.data(), static_cast<int>(unicode.size()), nullptr, 0, nullptr, nullptr);
     string chu(n, '\0');
-    WideCharToMultiByte(CP_UTF8, 0, unicode.data(), static_cast<int>(unicode.size()),
-                        &chu[0], n, nullptr, nullptr);
+    WideCharToMultiByte(CP_UTF8, 0, unicode.data(), static_cast<int>(unicode.size()), &chu[0], n, nullptr, nullptr);
     return chu;
 }
 
@@ -52,15 +66,6 @@ string homNay() {
     return s.str();
 }
 
-string maHoaDonMoi() {
-    SYSTEMTIME t;
-    GetLocalTime(&t);
-    ostringstream s;
-    s << "HD" << t.wYear << setfill('0') << setw(2) << t.wMonth << setw(2) << t.wDay
-      << '-' << GetTickCount64();
-    return s.str();
-}
-
 bool khopTuKhoa(const string& noiDung, const wstring& tuKhoa) {
     return chuThuong(rong(noiDung)).find(chuThuong(tuKhoa)) != wstring::npos;
 }
@@ -72,16 +77,11 @@ wstring tenHangVip(const string& hang) {
     return L"Thường";
 }
 
-wstring tenTrangThaiDon(const string& trangThai) {
-    if (trangThai == "XONG") return L"Đã thanh toán";
-    if (trangThai == "HUY") return L"Đã hủy";
-    return L"Chờ xử lý";
+wstring tenTrangThaiDon(const string& tt) {
+    return tt == "XONG" ? L"Đã thanh toán" : tt == "HUY" ? L"Đã hủy" : L"Chờ xử lý";
 }
 
-wstring tenGioiTinh(const string& gioiTinh) {
-    if (gioiTinh == "Nu") return L"Nữ";
-    return rong(gioiTinh);
-}
+wstring tenGioiTinh(const string& gt) { return gt == "Nu" ? L"Nữ" : rong(gt); }
 
 int oAnhMinhHoa(const string& loai, const string& tenMon) {
     wstring ten = chuThuong(rong(tenMon));
@@ -99,11 +99,8 @@ int oAnhMinhHoa(const string& loai, const string& tenMon) {
 
 bool maAnhHopLe(const string& ma) {
     if (ma.empty()) return false;
-    for (char c : ma) {
-        bool hopLe = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
-                     (c >= '0' && c <= '9') || c == '_' || c == '-';
-        if (!hopLe) return false;
-    }
+    for (unsigned char c : ma)
+        if (!isalnum(c) && c != '_' && c != '-') return false;
     return true;
 }
 

@@ -1,6 +1,7 @@
 #ifndef TAIKHOAN_H
 #define TAIKHOAN_H
 
+#include "../Module0_CTDL/BangBam.h"
 #include <string>
 #include <vector>
 
@@ -16,6 +17,8 @@ struct TaiKhoan {
 class QuanLyTaiKhoan {
     friend class DichVuNhaHang;
     vector<TaiKhoan> danhSach;
+    BangBam<string, size_t> chiMucTaiKhoan;
+    void capNhatChiMuc();
     TaiKhoan chuanBi(const string& ten, const string& matKhau,
                      const string& vaiTro, const string& maLienKet) const;
     vector<vector<string>> cacDongTaiKhoan(const vector<TaiKhoan>& duLieu) const;

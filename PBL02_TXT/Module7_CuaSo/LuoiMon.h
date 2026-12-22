@@ -20,6 +20,9 @@ struct TheMon {
     string maMon, loaiMon, tenMon, hinhAnh;
 };
 
+class Mon;
+
+TheMon taoTheMonCoBan(int viTri, const Mon& mon, bool kemMa = false);
 HWND taoLuoiMon(HWND cha, int id, RECT vung, const BoFont* font, KhoAnh* anh);
 void luoiMonDat(HWND luoi, const vector<TheMon>& cacThe, int duLieuChon);
 

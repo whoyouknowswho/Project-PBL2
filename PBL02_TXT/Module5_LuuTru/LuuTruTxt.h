@@ -8,16 +8,24 @@
 using namespace std;
 
 namespace LuuTru {
-enum Bang { ThucDon, KhachHang, NhanVien, HoaDon, DonDat, TaiKhoan };
+enum Bang {
+    Mon, MonAn, NuocUong, KhachHang, NhanVien,
+    HoaDon, ChiTietHoaDon, DonDat, ChiTietDonDat,
+    TaiKhoan, Ban, PhanCong
+};
 
 using Dong = vector<string>;
 using CacDong = vector<Dong>;
 
-// Đọc toàn bộ các dòng từ file .txt tương ứng với bảng
+// Đọc / ghi bảng dữ liệu .txt và sao chép ảnh món vào DuLieu/AnhMon/
 CacDong doc(Bang bang);
-
-// Ghi lại dữ liệu của các bảng ra file .txt
 void luu(const vector<pair<Bang, CacDong>>& thayDoi);
+string luuAnhMon(const string& duongDan);
+
+// Tiện ích chuyển đổi số dùng chung cho tầng mô hình & nghiệp vụ
+string dinhDangSo(double giaTri);
+int docSoNguyen(const string& s);
+double docSoThuc(const string& s);
 }
 
 #endif

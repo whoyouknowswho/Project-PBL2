@@ -4,24 +4,27 @@
 #include "TienIch.h"
 #include "ChuDe.h"
 #include "AnhMon.h"
-#include "DichVuNhaHang.h"
+#include "GiaoDien.h"
+#include "../Module4_QuanLy/DichVuNhaHang.h"
 #include <commctrl.h>
 #include <functional>
 #include <map>
 
 using namespace std;
 
-enum Trang { TRANG_CHU = 100, KHACH_HANG, NHAN_VIEN, THUC_DON, BAN_HANG, BAO_CAO,
+enum Trang { TRANG_CHU = 100, KHACH_HANG, NHAN_VIEN, PHAN_CONG, BAN_AN, THUC_DON, BAN_HANG, BAO_CAO,
              TAI_KHOAN, MAT_KHAU, DANG_XUAT, HO_SO_CUA_TOI, HOA_DON_CUA_TOI, DAT_MON, DON_DAT };
 enum DieuKhien {
-    TIM_KIEM = 200, LOC_LOAI, SAP_XEP, CON_HANG, LOC_BAO_CAO,
+    TIM_KIEM = 200, LOC_LOAI, SAP_XEP, CON_HANG, LOC_BAO_CAO, LOC_DEN_NGAY,
     BANG_CHINH = 210, BANG_GIO, BANG_TON,
     DANH_SACH_MON = 214,
     LOC_NAM_DOANHTHU,
     DANH_SACH_THUCDON,
     O_MA = 300, O_TEN, O_SDT, O_GIOITINH, O_DIEM, O_CHUCVU, O_LUONG, O_PHUCAP,
+    O_NGAYCONG, O_NGAYNGHI,
     O_LOAI, O_GIA, O_TON, O_CAY, O_CHAY, O_SIZE, O_NHAPKHO, O_ANH,
-    O_NGAY = 330, O_KHACH, O_NHANVIEN, O_SOLUONG, O_TONG, GOI_Y_KHACH,
+    O_NGAY = 330, O_KHACH, O_NHANVIEN, O_SOLUONG, O_TONG, GOI_Y_KHACH, O_BAN_CHON,
+    O_SOGHE, O_BAN_DICH, O_PC_NV, O_PC_NHIEMVU, O_PC_NGAY,
     O_USER = 350, O_PASS, O_CONFIRM, O_ROLE, O_OLDPASS, O_EMAIL = 355,
     O_HANG = 360, O_UUDAI, NHAN_HOSO, NHAN_SIZE = 363,
     NHAN_KY_BAOCAO = 370,
@@ -33,7 +36,10 @@ enum DieuKhien {
     NUT_GUI_DON, NUT_HUY_DON, NUT_THANHTOAN_DON, NUT_LAMMOI_DON,
     NUT_BC_HOMNAY, NUT_BC_THANG, NUT_BC_TATCA,
     NUT_NHOM_THUCAN, NUT_NHOM_NUOC,
-    NUT_GIAM_SL, NUT_TANG_SL, NUT_CHON_ANH
+    NUT_GIAM_SL, NUT_TANG_SL, NUT_CHON_ANH,
+    NUT_BIEUDO_DUONG, NUT_BIEUDO_COT,
+    NUT_LOC_BAN_TATCA, NUT_LOC_BAN_TRONG, NUT_LOC_BAN_CONGUOI,
+    NUT_MO_BAN, NUT_TRA_BAN, NUT_CHUYEN_BAN
 };
 
 enum class KieuNut { Phu, Chinh, NguyHiem, ThanhBen, Tab, TabChon, Chip, ChipChon };
@@ -52,14 +58,13 @@ LRESULT veDongBang(NMLVCUSTOMDRAW* ve, const BoFont& font, const VeOTuyChinh& ve
 void mauHuyHieu(const wstring& chu, COLORREF& nen, COLORREF& mauChu);
 
 void xemHoaDon(HWND chu, const HoaDon& hoaDon, const BoFont& font);
-int chayGiaoDienCuaSo();
 
 class CuaSoNhaHang {
     HWND cuaSo = nullptr;
     BoFont font;
     KhoAnh anh;
     HBRUSH coNen = nullptr, coThe = nullptr, coChiDoc = nullptr;
-    DichVuNhaHang dichVu;
+    DichVuNhaHang& dichVu;
 
     // Trang thai giao dien dung chung.
     bool thietLap = false, dangVeBang = false, dangDangKy = false;
@@ -90,15 +95,23 @@ class CuaSoNhaHang {
     vector<HoaDon> hoaDonBaoCao;
     vector<DonDatMon> donDatHienThi;
     BaoCaoKinhDoanh baoCaoHienTai;
-    string phamViBaoCao;
+    string phamViBaoCao, denNgayBaoCao;
     int namBieuDo = 0;
+    bool bieuDoCot = false;
     DoanhThuNam doanhThuNam;
     int thangDangXem = -1;
+    int locBan = 0;
+    vector<Ban> banHienThi;
+    vector<string> dsMaBanChon, dsMaBanDich, dsMaNvPhanCong;
+    vector<PhanCong> phanCongHienThi;
 
     // DieuKhien.cpp
     HWND tao(const wchar_t* lop, const wstring& noiDung, DWORD kieu,
              int id, int x, int y, int w, int h, DWORD moRong = 0);
     HWND nhan(const wstring& noiDung, int x, int y, int w, bool dam = false, int id = -1, int h = 20);
+    HWND nhanDam(const wstring& noiDung, int x, int y, int w, int id = -1, COLORREF mau = Mau::CHU_NHAN);
+    void datGoiY(int id, const wchar_t* goiY);
+    void chiDoc(int id);
     HWND nhap(const wstring& ten, int id, int x, int y, int w,
               const wstring& giaTri = L"", bool matKhau = false);
     HWND chon(const wstring& ten, int id, int x, int y, int w, const vector<wstring>& cacMuc);
@@ -194,7 +207,19 @@ class CuaSoNhaHang {
     RECT vungTongGio() const;
     string khachDaChon() const;
     string nhanVienDaChon() const;
+    string banDaChon() const;
     void veTongGio(HDC dc);
+
+    // TrangBanAn.cpp
+    void trangBanAn();
+    void napBanAn();
+    void chonBanAn();
+    void xuLyBanAn(int id);
+
+    // TrangPhanCong.cpp
+    void trangPhanCong();
+    void napPhanCong();
+    void chonPhanCong();
 
     // TrangDonDat.cpp
     void trangDonDat();
@@ -217,6 +242,7 @@ class CuaSoNhaHang {
     void diChuyenBieuDo(int x, int y);
 
 public:
+    explicit CuaSoNhaHang(DichVuNhaHang& dichVuNhaHang);
     int chay(HINSTANCE ungDung, int cheDoHien);
 };
 

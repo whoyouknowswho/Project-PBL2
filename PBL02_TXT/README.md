@@ -10,16 +10,22 @@ Nhấp đúp **QuanLyNhaHangGUI.exe**, hoặc chạy trong PowerShell:
 .\QuanLyNhaHangGUI.exe
 ```
 
-## Lưu trữ dữ liệu dạng tệp TXT
+## Lưu trữ dữ liệu dạng tệp TXT (Chuẩn hóa 3NF — 12 bảng)
 
-Toàn bộ dữ liệu được lưu trong thư mục `DuLieu/` dưới dạng 6 tệp `.txt` mã hóa UTF-8 (tự động khởi tạo khi mở ứng dụng lần đầu), các trường phân tách bởi dấu `|`:
+Toàn bộ dữ liệu được lưu trong thư mục `DuLieu/` dưới dạng 12 tệp `.txt` mã hóa UTF-8 đạt **dạng chuẩn 3NF** (tự động khởi tạo khi mở ứng dụng lần đầu), các trường phân tách bởi dấu `|`:
 
-- `DuLieu/ThucDon.txt`: `loai|ma|ten|gia|tonKho|doCayHoacSize|monChayHoacCoDa|hinhAnh`
-- `DuLieu/KhachHang.txt`: `ma|ten|dienThoai|gioiTinh|diem|email`
-- `DuLieu/NhanVien.txt`: `ma|ten|dienThoai|gioiTinh|chucVu|luong|phuCap`
-- `DuLieu/HoaDon.txt`: `ma|ngay|maKhach|maNhanVien|giamGia|chiTiet`
-- `DuLieu/DonDat.txt`: mỗi dòng lưu thông tin một đơn đặt món
-- `DuLieu/TaiKhoan.txt`: `tenDangNhap|matKhau|vaiTro|maLienKet`
+- `DuLieu/Mon.txt`: `maMon|loaiMon|tenMon|gia|tonKho|hinhAnh` (PK: `maMon`)
+- `DuLieu/MonAn.txt`: `maMon|monKem|monChay` (PK & FK: `maMon -> Mon.maMon`)
+- `DuLieu/NuocUong.txt`: `maMon|toppingKem|coCon` (PK & FK: `maMon -> Mon.maMon`)
+- `DuLieu/KhachHang.txt`: `maKH|hoTen|soDienThoai|gioiTinh|diemTichLuy|email|tenDangNhap` (PK: `maKH`, FK: `tenDangNhap -> TaiKhoan.tenDangNhap`)
+- `DuLieu/NhanVien.txt`: `maNV|hoTen|soDienThoai|gioiTinh|chucVu|luongCoBan|phuCap|soNgayCong|soNgayNghi|tenDangNhap` (PK: `maNV`, FK: `tenDangNhap -> TaiKhoan.tenDangNhap`)
+- `DuLieu/TaiKhoan.txt`: `tenDangNhap|matKhau|vaiTro` (PK: `tenDangNhap`)
+- `DuLieu/Ban.txt`: `maBan|tenBan|soGhe|trangThai` (PK: `maBan`, `TRONG`/`CO_NGUOI`)
+- `DuLieu/PhanCong.txt`: `maPhanCong|maNhanVien|nhiemVu|ngayPhanCong` (PK: `maPhanCong`, FK: `maNhanVien -> NhanVien.maNV`)
+- `DuLieu/HoaDon.txt`: `maHoaDon|ngayLap|maKhachHang|maNhanVien|phanTramGiam|maBan` (PK: `maHoaDon`, FK: `maKhachHang`, `maNhanVien`, `maBan`)
+- `DuLieu/ChiTietHoaDon.txt`: `maHoaDon|stt|maMon|tenMon|soLuong|donGia` (PK: `(maHoaDon, stt)`)
+- `DuLieu/DonDat.txt`: `maDonDat|ngayDat|maKhachHang|phanTramGiam|trangThai|maHoaDon|maBan` (PK: `maDonDat`, FK: `maKhachHang`, `maHoaDon`, `maBan`)
+- `DuLieu/ChiTietDonDat.txt`: `maDonDat|stt|maMon|tenMon|sizeLy|coDa|soLuong|donGia` (PK: `(maDonDat, stt)`)
 
 Tài khoản mẫu có sẵn trong `DuLieu/TaiKhoan.txt` gồm 1 quản lý (`QUANLY`), 10 nhân viên (`nhanvien01`–`nhanvien10`) và 20 khách hàng (`khachhang01`–`khachhang20`), mật khẩu chung `123456789`.
 
@@ -33,11 +39,14 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 
 ## Cấu trúc mã nguồn
 
-- **main.cpp**: Điểm vào chương trình và bắt lỗi khởi động.
-- **Module1_ConNguoi**: Lớp cha `Nguoi`, `KhachHang` (điểm tích lũy, hạng VIP), `NhanVien` (chức vụ, lương).
-- **Module2_ThucDon**: Lớp cha `Mon`, `MonAn` (độ cay, món chay), `NuocUong` (size, đá).
-- **Module3_BanHang**: `HoaDon` và `ChiTietHoaDon` (tạm tính, giảm giá VIP, thành tiền).
-- **Module4_QuanLy**: Quản lý danh sách đối tượng trong bộ nhớ và tìm kiếm theo mã.
-- **Module5_LuuTru**: `LuuTruTxt` đọc/ghi 6 tệp dữ liệu `.txt` trong thư mục `DuLieu/`.
+Dự án tách bạch hoàn toàn **tầng lõi & nghiệp vụ (`Module0`–`Module6`)** khỏi **tầng giao diện người dùng (`Module7_CuaSo`)**:
+
+- **main.cpp**: Điểm vào chương trình, khởi tạo `DichVuNhaHang` và tiêm vào giao diện qua `Module7_CuaSo/GiaoDien.h` (không chứa Win32 API).
+- **Module0_CTDL**: Các cấu trúc dữ liệu & thuật toán tự cài đặt (`BangBam` — Hash Table Separate Chaining `O(1)`, `HangDoiUuTien` — Binary Max-Heap `O(log N)`, `HangDoi` — Queue FIFO danh sách liên kết đơn `O(1)`, `SapXepNhanh` — QuickSort `O(N log N)`).
+- **Module1_ConNguoi**: Lớp cha `Nguoi`, `KhachHang` (điểm tích lũy, hạng VIP), `NhanVien` (chức vụ, lương), `PhanCong`.
+- **Module2_ThucDon**: Lớp cha `Mon`, `MonAn` (món ăn kèm, món chay), `NuocUong` (topping kèm, có cồn).
+- **Module3_BanHang**: `Ban`, `HoaDon` và `ChiTietHoaDon` (tạm tính, giảm giá VIP, thành tiền).
+- **Module4_QuanLy**: `QuanLy` (lưu trữ và lập chỉ mục trong bộ nhớ) và `DichVuNhaHang` (`DichVuNhaHang.h/.cpp`, `DatMonDichVu.cpp`) — toàn bộ nghiệp vụ thuần C++, độc lập với UI và Win32.
+- **Module5_LuuTru**: `LuuTruTxt` đọc/ghi 12 tệp dữ liệu `.txt` chuẩn 3NF và lưu tệp ảnh món trong thư mục `DuLieu/`.
 - **Module6_TaiKhoan**: Quản lý đăng nhập, phân quyền và đổi mật khẩu.
-- **Module7_CuaSo**: Giao diện Win32/GDI+ và lớp dịch vụ nghiệp vụ `DichVuNhaHang`.
+- **Module7_CuaSo**: Tầng giao diện thuần túy Win32/GDI+ (`GiaoDien.h`, `CuaSo.*`, `DieuKhien.cpp`, `ChuDe.*`, `AnhMon.*`, `LuoiMon.*`, các màn hình `Trang*.cpp`), chỉ gọi nghiệp vụ thông qua `DichVuNhaHang`.

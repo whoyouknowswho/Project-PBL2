@@ -1,7 +1,5 @@
 #include "CuaSo.h"
 #include "LuoiMon.h"
-#include "../Module2_ThucDon/MonAn.h"
-#include "../Module2_ThucDon/NuocUong.h"
 #include <algorithm>
 #include <stdexcept>
 
@@ -9,17 +7,6 @@ using namespace std;
 
 namespace {
 const int RONG_GIO = 360;
-
-wstring chuThuong(wstring s) {
-    if (!s.empty()) CharLowerBuffW(&s[0], static_cast<DWORD>(s.size()));
-    return s;
-}
-
-wstring catKhoangTrang(wstring s) {
-    while (!s.empty() && (s.front() == L' ' || s.front() == L'\t')) s.erase(s.begin());
-    while (!s.empty() && (s.back() == L' ' || s.back() == L'\t')) s.pop_back();
-    return s;
-}
 
 const KhachHang* timKhachTheoTuKhoa(const vector<KhachHang>& ds, const wstring& nhap) {
     wstring tk = chuThuong(catKhoangTrang(nhap));
@@ -134,6 +121,12 @@ string CuaSoNhaHang::nhanVienDaChon() const {
     return dichVu.phien().maLienKet.empty() ? dichVu.phien().tenDangNhap : dichVu.phien().maLienKet;
 }
 
+string CuaSoNhaHang::banDaChon() const {
+    int i = luaChon(O_BAN_CHON);
+    if (i < 0 || static_cast<size_t>(i) >= dsMaBanChon.size()) return "";
+    return dsMaBanChon[i];
+}
+
 // Cot trai (tim, nhom, luoi mon, so luong) va the gio hang ben phai; dung chung cho Ban hang va Dat mon.
 void CuaSoNhaHang::dungLuoiDatMon(int x, int y, int w, int h) {
     bool datMon = trangHienTai == DAT_MON;
@@ -146,7 +139,7 @@ void CuaSoNhaHang::dungLuoiDatMon(int x, int y, int w, int h) {
     int xTab = hep ? x + 24 : x + 24 + rongTim + 12, yTab = hep ? y + 64 : y + 12;
     themThe({x, y, x + w, y + caoCongCu});
     nhap(L"", TIM_KIEM, x + 24, y - 12, rongTim);
-    SendMessageW(o(TIM_KIEM), EM_SETCUEBANNER, TRUE, reinterpret_cast<LPARAM>(L"Tìm món theo tên hoặc mã"));
+    datGoiY(TIM_KIEM, L"Tìm món theo tên hoặc mã");
     nut(L"Thức ăn", NUT_NHOM_THUCAN, xTab, yTab, rongTab, nhomDatMon == 0 ? KieuNut::TabChon : KieuNut::Tab);
     nut(L"Nước uống", NUT_NHOM_NUOC, xTab + rongTab + 12, yTab, rongTab, nhomDatMon == 1 ? KieuNut::TabChon : KieuNut::Tab);
     taoLuoiMon(cuaSo, DANH_SACH_MON, {x - 6, y + caoCongCu + 12, x + w + 6, day - 130}, &font, &anh);
@@ -156,9 +149,7 @@ void CuaSoNhaHang::dungLuoiDatMon(int x, int y, int w, int h) {
     nut(L"", NUT_GIAM_SL, x + 20, yDuoi + 12, 40, KieuNut::Phu, Icon::TRU);
     nhap(L"", O_SOLUONG, x + 68, yDuoi - 12, 64, L"1");
     nut(L"", NUT_TANG_SL, x + 140, yDuoi + 12, 40, KieuNut::Phu, Icon::THEM);
-    HWND nhanSize = nhan(L"Size nước", x + 200, yDuoi + 22, 90, false, NHAN_SIZE);
-    SendMessageW(nhanSize, WM_SETFONT, reinterpret_cast<WPARAM>(font.nhoDam), TRUE);
-    mauChuNhan[nhanSize] = Mau::CHU_NHAN;
+    nhanDam(L"Size nước", x + 200, yDuoi + 22, 90, NHAN_SIZE);
     chon(L"", O_SIZE, x + 292, yDuoi - 12, 88, {L"S", L"M", L"L"});
     chonMuc(O_SIZE, 1);
     ShowWindow(o(NHAN_SIZE), SW_HIDE);
@@ -186,41 +177,63 @@ void CuaSoNhaHang::dungLuoiDatMon(int x, int y, int w, int h) {
 }
 
 RECT CuaSoNhaHang::vungTongGio() const {
-    int y = trangHienTai == DAT_MON ? BoCuc::Y0 : BoCuc::Y0 + 100;
+    int y = trangHienTai == DAT_MON ? (BoCuc::Y0 + 88) : (BoCuc::Y0 + 100);
     int xg = phaiNoiDung() - RONG_GIO, day = dayNoiDung();
     RECT bangR = {xg, y + 72, xg + RONG_GIO, y + 72 + max(80, day - y - 72 - 232)};
     return {xg + 20, bangR.bottom + 10, xg + RONG_GIO - 20, day - 118};
 }
 
 void CuaSoNhaHang::trangBanHang() {
-    if (maHoaDon.empty()) maHoaDon = maHoaDonMoi();
+    if (maHoaDon.empty()) maHoaDon = dichVu.maHoaDonMoi();
     if (ngayDon.empty()) ngayDon = homNay();
     int x = BoCuc::X0, y = BoCuc::Y0, w = phaiNoiDung() - x;
     themThe({x, y, x + w, y + 88});
-    int o4 = (w - 48 - 3 * 16) / 4;
-    nhap(L"Mã hóa đơn (tự động)", O_MA, x + 24, y + 8, o4, rong(maHoaDon));
-    SendMessageW(o(O_MA), EM_SETREADONLY, TRUE, 0);
-    nhap(L"Ngày lập (dd/mm/yyyy)", O_NGAY, x + 24 + (o4 + 16), y + 8, o4, rong(ngayDon));
-    HWND nhanKhach = nhan(L"Khách hàng", x + 24 + 2 * (o4 + 16), y + 8, o4, false, NHAN_KHACH);
-    SendMessageW(nhanKhach, WM_SETFONT, reinterpret_cast<WPARAM>(font.nhoDam), TRUE);
-    mauChuNhan[nhanKhach] = Mau::CHU_NHAN;
-    nhap(L"", O_KHACH, x + 24 + 2 * (o4 + 16), y + 8, o4, rong(khachDon));
-    SendMessageW(o(O_KHACH), EM_SETCUEBANNER, TRUE, reinterpret_cast<LPARAM>(L"Nhập mã hoặc tên (Khách lẻ)"));
-    nhap(L"Nhân viên bán hàng", O_NHANVIEN, x + 24 + 3 * (o4 + 16), y + 8, w - 48 - 3 * (o4 + 16),
+    int gap = 12;
+    int o5 = (w - 48 - 4 * gap) / 5;
+    nhap(L"Mã hóa đơn", O_MA, x + 24, y + 8, o5, rong(maHoaDon));
+    chiDoc(O_MA);
+    nhap(L"Ngày lập", O_NGAY, x + 24 + (o5 + gap), y + 8, o5, rong(ngayDon));
+    nhanDam(L"Khách hàng", x + 24 + 2 * (o5 + gap), y + 8, o5, NHAN_KHACH);
+    nhap(L"", O_KHACH, x + 24 + 2 * (o5 + gap), y + 8, o5, rong(khachDon));
+    datGoiY(O_KHACH, L"Mã hoặc tên (Khách lẻ)");
+
+    vector<wstring> dsBanHien = {L"Mang về / Quầy"};
+    dsMaBanChon = {""};
+    for (const Ban& b : dichVu.danhSachBan()) {
+        dsMaBanChon.push_back(b.maBan);
+        dsBanHien.push_back(rong(b.maBan + " - " + b.tenBan) +
+                            (b.trangThai == "CO_NGUOI" ? L" (Có khách)" : L" (Trống)"));
+    }
+    chon(L"Bàn ăn", O_BAN_CHON, x + 24 + 3 * (o5 + gap), y + 8, o5, dsBanHien);
+    chonMuc(O_BAN_CHON, 0);
+
+    nhap(L"Nhân viên", O_NHANVIEN, x + 24 + 4 * (o5 + gap), y + 8, w - 48 - 4 * (o5 + gap),
          rong(nhanVienDaChon()));
-    SendMessageW(o(O_NHANVIEN), EM_SETREADONLY, TRUE, 0);
+    chiDoc(O_NHANVIEN);
     int top = y + 100;
     dungLuoiDatMon(x, top, phaiNoiDung() - RONG_GIO - BoCuc::KHOANG - x, dayNoiDung() - top);
     HWND goiY = tao(L"LISTBOX", L"",
                     WS_BORDER | WS_VSCROLL | LBS_NOTIFY | LBS_OWNERDRAWFIXED | LBS_HASSTRINGS | LBS_NOINTEGRALHEIGHT,
-                    GOI_Y_KHACH, x + 24 + 2 * (o4 + 16), y + 74, o4, 100);
+                    GOI_Y_KHACH, x + 24 + 2 * (o5 + gap), y + 74, max(o5, 220), 100);
     ShowWindow(goiY, SW_HIDE);
 }
 
 void CuaSoNhaHang::trangDatMon() {
-    int x = BoCuc::X0, y = BoCuc::Y0;
-    dungLuoiDatMon(x, y, phaiNoiDung() - RONG_GIO - BoCuc::KHOANG - x, dayNoiDung() - y);
-    thanhCong(L"Chọn Thức ăn hoặc Nước uống · Ảnh minh họa · Đơn chưa gửi chỉ lưu trong giỏ hiện tại.");
+    int x = BoCuc::X0, y = BoCuc::Y0, w = phaiNoiDung() - x;
+    themThe({x, y, x + w, y + 76});
+    vector<wstring> dsBanHien = {L"Mang về / Không đặt bàn"};
+    dsMaBanChon = {""};
+    for (const Ban& b : dichVu.danhSachBan()) {
+        if (b.trangThai == "CO_NGUOI") continue;
+        dsMaBanChon.push_back(b.maBan);
+        dsBanHien.push_back(rong(b.maBan + " - " + b.tenBan) + L" (" + so(b.soGhe) + L" ghế · Trống)");
+    }
+    chon(L"Chọn bàn ăn (tùy chọn)", O_BAN_CHON, x + 24, y + 6, 360, dsBanHien);
+    chonMuc(O_BAN_CHON, 0);
+    nhan(L"Chọn bàn trống để giữ chỗ trước khi đến nhà hàng, hoặc để Mang về.", x + 404, y + 36, w - 428);
+    int top = y + 88;
+    dungLuoiDatMon(x, top, phaiNoiDung() - RONG_GIO - BoCuc::KHOANG - x, dayNoiDung() - top);
+    thanhCong(L"Chọn bàn (nếu dùng tại chỗ), chọn món và gửi đơn đặt cho nhà hàng.");
 }
 
 int CuaSoNhaHang::monDatDaChon() const {
@@ -268,18 +281,7 @@ void CuaSoNhaHang::napMonDat() {
         int trongGio = 0;
         for (const YeuCauMon& muc : gioHang) if (muc.maMon == mon.getMa()) trongGio += muc.soLuong;
         int con = mon.getTonKho() - trongGio;
-        TheMon t;
-        t.duLieu = static_cast<int>(i);
-        t.maMon = mon.getMa();
-        t.loaiMon = mon.getLoai();
-        t.tenMon = mon.getTen();
-        t.hinhAnh = mon.getHinhAnh();
-        t.ten = rong(mon.getTen());
-        t.gia = tien(mon.getGia());
-        const MonAn* thucAnPtr = dynamic_cast<const MonAn*>(&mon);
-        if (thucAnPtr) t.thongTin = L"Độ cay: " + to_wstring(thucAnPtr->getDoCay()) + L"/5 · " +
-                                    (thucAnPtr->laMonChay() ? L"Món chay" : L"Món mặn");
-        else t.thongTin = L"Chọn size S / M / L";
+        TheMon t = taoTheMonCoBan(static_cast<int>(i), mon);
         if (con <= 0) {
             t.huyHieu = datMon ? L"Đã hết món" : L"Hết hàng";
             mauHuyHieu(t.huyHieu, t.nenHuyHieu, t.mauHuyHieu);
@@ -301,18 +303,9 @@ void CuaSoNhaHang::napMonDat() {
 }
 
 void CuaSoNhaHang::tinhTongGio(double& tamTinh, double& giam) const {
-    tamTinh = 0;
-    for (const YeuCauMon& muc : gioHang)
-        for (const unique_ptr<Mon>& mon : dichVu.thucDon())
-            if (mon->getMa() == muc.maMon) tamTinh += mon->getGia() * muc.soLuong;
-    double phanTram = 0;
-    if (dichVu.laKhachHang()) {
-        phanTram = dichVu.hoSoCuaToi().getPhanTramGiam();
-    } else {
-        string kh = khachDaChon();
-        for (const KhachHang& k : dichVu.khachHang()) if (k.getMa() == kh) phanTram = k.getPhanTramGiam();
-    }
-    giam = tamTinh * phanTram / 100;
+    TongGioHang tong = dichVu.tinhTamTinhGio(gioHang, dichVu.laKhachHang() ? "" : khachDaChon());
+    tamTinh = tong.tamTinh;
+    giam = tong.giamGia;
 }
 
 void CuaSoNhaHang::napGio() {
@@ -347,7 +340,7 @@ void CuaSoNhaHang::veTongGio(HDC dc) {
     if (!o(BANG_GIO)) return;
     RECT r = vungTongGio();
     if (gioHang.empty()) {
-        int y = BoCuc::Y0 + (trangHienTai == DAT_MON ? 0 : 100) + 72;
+        int y = BoCuc::Y0 + (trangHienTai == DAT_MON ? 88 : 100) + 72;
         int giua = (r.left + r.right) / 2;
         veVongTron(dc, giua, y + 56, 32, Mau::PHU_NEN);
         veIcon(dc, Icon::BAN_HANG, {giua - 32, y + 24, giua + 32, y + 88}, font.iconLon, Mau::CHINH);
@@ -403,17 +396,17 @@ void CuaSoNhaHang::themVaoGio() {
 }
 
 void CuaSoNhaHang::thanhToan() {
-    string ma = duLieu(O_MA), ngay = duLieu(O_NGAY), kh = khachDaChon(), nv = nhanVienDaChon();
+    string ma = duLieu(O_MA), ngay = duLieu(O_NGAY), kh = khachDaChon(), nv = nhanVienDaChon(), ban = banDaChon();
     wstring tk = catKhoangTrang(chu(O_KHACH));
     if (!tk.empty() && chuThuong(tk) != L"khách lẻ" && chuThuong(tk) != L"khach le" && kh.empty())
         throw runtime_error("Không tìm thấy khách hàng theo mã số hoặc tên đã nhập. Hãy kiểm tra lại hoặc xóa trống cho Khách lẻ.");
-    HoaDon truoc = dichVu.xemTruocHoaDon(ma, ngay, kh, nv, gioHang);
+    HoaDon truoc = dichVu.xemTruocHoaDon(ma, ngay, kh, nv, gioHang, ban);
     if (!xacNhan(L"Xác nhận thanh toán " + tien(truoc.tongTien()) + L" và lưu hóa đơn?")) return;
-    HoaDon daLuu = dichVu.thanhToan(ma, ngay, kh, nv, gioHang);
+    HoaDon daLuu = dichVu.thanhToan(ma, ngay, kh, nv, gioHang, ban);
     gioHang.clear();
     khachDon.clear();
     if (o(O_KHACH)) gan(O_KHACH, L"");
-    maHoaDon = maHoaDonMoi();
+    maHoaDon = dichVu.maHoaDonMoi();
     gan(O_MA, rong(maHoaDon));
     hienTrang(BAN_HANG);
     thanhCong(L"Đã thanh toán và lưu hóa đơn " + rong(daLuu.getMa()));

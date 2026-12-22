@@ -1,7 +1,5 @@
 #include "CuaSo.h"
 #include "LuoiMon.h"
-#include "../Module2_ThucDon/MonAn.h"
-#include "../Module2_ThucDon/NuocUong.h"
 #include <commdlg.h>
 #include <objidl.h>
 #include <gdiplus.h>
@@ -9,14 +7,6 @@
 #include <stdexcept>
 
 using namespace std;
-
-namespace {
-wstring chuTim(const string& chu) {
-    wstring k = rong(chu);
-    if (!k.empty()) CharLowerBuffW(&k[0], static_cast<DWORD>(k.size()));
-    return k;
-}
-}
 
 // Thuc don: thanh cong cu o tren, luoi the mon ben duoi; quan ly co them the bieu mau ben phai.
 void CuaSoNhaHang::trangThucDon() {
@@ -32,7 +22,7 @@ void CuaSoNhaHang::trangThucDon() {
     themThe({x, y, phaiLuoi, y + caoCongCu});
     int rongSapXep = 176, rongTim = phaiLuoi - x - 48 - rongSapXep - 12;
     nhap(L"", TIM_KIEM, x + 24, y - 4, rongTim);
-    SendMessageW(o(TIM_KIEM), EM_SETCUEBANNER, TRUE, reinterpret_cast<LPARAM>(L"Tìm món theo mã hoặc tên"));
+    datGoiY(TIM_KIEM, L"Tìm món theo mã hoặc tên");
     chon(L"", SAP_XEP, x + 24 + rongTim + 12, y - 4, rongSapXep,
          {L"Mặc định", L"Tên A–Z", L"Giá tăng", L"Giá giảm"});
     int rongTab = hep ? (phaiLuoi - x - 48 - 12) / 2 : 160;
@@ -47,17 +37,13 @@ void CuaSoNhaHang::trangThucDon() {
     themThe({xForm, y, phai, y + 568});
     themDauThe(fx, y + 20, w, Icon::THUC_DON, L"Thông tin món", L"Chọn thẻ món để sửa hoặc thêm mới.");
     nhap(L"Mã món (tự động)", O_MA, fx, y + 68, nua);
-    SendMessageW(o(O_MA), EM_SETREADONLY, TRUE, 0);
+    chiDoc(O_MA);
     chon(L"Loại", O_LOAI, fx + nua + 16, y + 68, w - nua - 16, {L"Món ăn", L"Nước uống"});
     nhap(L"Tên món", O_TEN, fx, y + 134, w);
     nhap(L"Giá bán (đ)", O_GIA, fx, y + 200, nua, L"0");
     nhap(L"Tồn kho", O_TON, fx + nua + 16, y + 200, w - nua - 16, L"0");
-    nhap(L"Độ cay (0–5)", O_CAY, fx, y + 266, nua, L"0");
-    HWND nhanSize = nhan(L"Size nước", fx + nua + 16, y + 266, w - nua - 16, false, NHAN_SIZE);
-    SendMessageW(nhanSize, WM_SETFONT, reinterpret_cast<WPARAM>(font.nhoDam), TRUE);
-    mauChuNhan[nhanSize] = Mau::CHU_NHAN;
-    chon(L"", O_SIZE, fx + nua + 16, y + 266, w - nua - 16, {L"S", L"M", L"L"});
-    chonMuc(O_SIZE, 1);
+    nhanDam(L"Món ăn kèm", fx, y + 266, nua, NHAN_SIZE);
+    nhap(L"", O_CAY, fx, y + 266, nua, L"Rau sống");
     danhDau(L"Món chay", O_CHAY, fx + nua + 16, y + 296, w - nua - 16);
     nut(L"Chọn hình ảnh cho món...", NUT_CHON_ANH, fx, y + 340, w, KieuNut::Phu, Icon::THEM);
     nut(L"Lưu thông tin", NUT_LUU, fx, y + 392, w - 112, KieuNut::Chinh, Icon::LUU);
@@ -79,15 +65,14 @@ void CuaSoNhaHang::doiLoaiMon() {
     bool monAn = luaChon(O_LOAI) == 0;
     if (maDangSua.empty() && o(O_MA)) {
         gan(O_MA, rong(dichVu.maMonMoi(monAn ? "Mon an" : "Nuoc uong")));
-        SendMessageW(o(O_MA), EM_SETREADONLY, TRUE, 0);
+        chiDoc(O_MA);
+        gan(O_CAY, monAn ? L"Rau sống" : L"Không");
+        datDanhDau(O_CHAY, false);
     }
-    EnableWindow(o(O_CAY), monAn);
-    EnableWindow(o(O_CHAY), monAn);
-    EnableWindow(o(O_SIZE), !monAn);
-    // Size nuoc va o Mon chay dung chung mot cho.
-    ShowWindow(o(O_CHAY), monAn ? SW_SHOW : SW_HIDE);
-    ShowWindow(o(NHAN_SIZE), monAn ? SW_HIDE : SW_SHOW);
-    ShowWindow(o(O_SIZE), monAn ? SW_HIDE : SW_SHOW);
+    gan(NHAN_SIZE, monAn ? L"Món ăn kèm" : L"Topping kèm");
+    gan(O_CHAY, monAn ? L"Món chay" : L"Có cồn");
+    EnableWindow(o(O_CAY), TRUE);
+    EnableWindow(o(O_CHAY), TRUE);
     EnableWindow(o(NUT_NHAPKHO), !maDangSua.empty());
     InvalidateRect(cuaSo, nullptr, FALSE);
 }
@@ -127,7 +112,7 @@ void CuaSoNhaHang::napThucDonAnh() {
     HWND luoi = o(DANH_SACH_THUCDON);
     if (!luoi) return;
     bool quanLy = dichVu.laQuanLy();
-    wstring tim = chuTim(duLieu(TIM_KIEM));
+    wstring tim = chuThuong(chu(TIM_KIEM));
     const auto& menu = dichVu.thucDon();
     vector<int> ketQua;
     int soThucAn = 0, soNuoc = 0;
@@ -136,14 +121,14 @@ void CuaSoNhaHang::napThucDonAnh() {
         bool laNuoc = mon.getLoai() == "Nuoc uong";
         if (laNuoc) soNuoc++; else soThucAn++;
         if (laNuoc != (nhomThucDon == 1)) continue;
-        if (chuTim(mon.getMa() + " " + mon.getTen()).find(tim) == wstring::npos) continue;
+        if (!khopTuKhoa(mon.getMa() + " " + mon.getTen(), tim)) continue;
         if (daDanhDau(CON_HANG) && mon.getTonKho() == 0) continue;
         ketQua.push_back(static_cast<int>(i));
     }
     int cach = luaChon(SAP_XEP);
     if (cach > 0) quickSort(ketQua, [&](int a, int b) {
         if (cach == 1) {
-            wstring ta = chuTim(menu[a]->getTen()), tb = chuTim(menu[b]->getTen());
+            wstring ta = chuThuong(rong(menu[a]->getTen())), tb = chuThuong(rong(menu[b]->getTen()));
             return ta != tb ? ta < tb : a < b;
         }
         double ga = menu[a]->getGia(), gb = menu[b]->getGia();
@@ -153,18 +138,7 @@ void CuaSoNhaHang::napThucDonAnh() {
     int chon = -1;
     for (int i : ketQua) {
         const Mon& mon = *menu[i];
-        TheMon t;
-        t.duLieu = i;
-        t.maMon = mon.getMa();
-        t.loaiMon = mon.getLoai();
-        t.tenMon = mon.getTen();
-        t.hinhAnh = mon.getHinhAnh();
-        t.ten = rong(mon.getTen());
-        t.gia = tien(mon.getGia());
-        const MonAn* thucAn = dynamic_cast<const MonAn*>(&mon);
-        if (thucAn) t.thongTin = L"Độ cay: " + to_wstring(thucAn->getDoCay()) + L"/5 · " + (thucAn->laMonChay() ? L"Món chay" : L"Món mặn");
-        else t.thongTin = L"Size " + rong(dynamic_cast<const NuocUong&>(mon).getSizeLy());
-        t.thongTin += L" · " + rong(mon.getMa());
+        TheMon t = taoTheMonCoBan(i, mon, true);
         if (quanLy) {
             t.huyHieu = mon.getTonKho() == 0 ? L"Hết hàng" : L"Tồn kho: " + to_wstring(mon.getTonKho());
             mauHuyHieu(mon.getTonKho() == 0 ? L"Hết hàng" : mon.getTonKho() <= 5 ? L"Sắp hết" : L"", t.nenHuyHieu, t.mauHuyHieu);

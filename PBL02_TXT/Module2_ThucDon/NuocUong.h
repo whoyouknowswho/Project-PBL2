@@ -4,17 +4,17 @@
 
 using namespace std;
 class NuocUong : public Mon {
-    string sizeLy;
-    bool coDa = false;
+    string toppingKem = "Không";
+    bool coCon = false;
 
    public:
     NuocUong() = default;
     NuocUong(string maMon, string tenMon, double giaMon, int soLuongTon,
-             string kichCo, bool themDa);
-    const string& getSizeLy() const;
-    bool getCoDa() const;
+             string toppingDiKem, bool laDoUongCoCon);
+    const string& getToppingKem() const;
+    bool getCoCon() const;
     string getLoai() const override;
     string hienThiChiTiet() const override;
-    vector<string> cacCot() const override;
+    vector<string> cacCotChiTiet() const override;
 };
 #endif

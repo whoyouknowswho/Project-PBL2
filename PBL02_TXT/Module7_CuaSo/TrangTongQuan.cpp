@@ -161,13 +161,15 @@ void CuaSoNhaHang::trangBieuDoDoanhThu() {
     }
     RECT the = vungBieuDo();
     themThe(the);
-    HWND nhanNam = nhan(L"Năm doanh thu", the.right - 24 - 132 - 120, the.top + 26, 112);
-    SendMessageW(nhanNam, WM_SETFONT, reinterpret_cast<WPARAM>(font.nhoDam), TRUE);
-    mauChuNhan[nhanNam] = Mau::CHU_NHAN;
+    nut(L"Đường", NUT_BIEUDO_DUONG, the.right - 24 - 132 - 120 - 178, the.top + 18, 82,
+        bieuDoCot ? KieuNut::Chip : KieuNut::ChipChon, 0, 36);
+    nut(L"Cột", NUT_BIEUDO_COT, the.right - 24 - 132 - 120 - 88, the.top + 18, 72,
+        bieuDoCot ? KieuNut::ChipChon : KieuNut::Chip, 0, 36);
+    nhanDam(L"Năm doanh thu", the.right - 24 - 132 - 120, the.top + 26, 112);
     chon(L"", LOC_NAM_DOANHTHU, the.right - 24 - 132, the.top - 8, 132, luaChon);
     chonMuc(LOC_NAM_DOANHTHU, chonNam);
     thangDangXem = -1;
-    thanhCong(L"Doanh thu 12 tháng · Chọn năm để xem lại · Rê chuột lên điểm để xem số tiền.");
+    thanhCong(L"Doanh thu 12 tháng · Chuyển Biểu đồ Đường / Cột · Rê chuột lên tháng để xem số tiền.");
 }
 
 void CuaSoNhaHang::napBieuDoDoanhThu() {
@@ -183,8 +185,13 @@ void CuaSoNhaHang::diChuyenBieuDo(int x, int y) {
     RECT the = vungBieuDo();
     KhungBieuDo k = tinhKhungBieuDo(the, doanhThuNam.cacThang);
     int thang = -1;
-    for (int i = 0; i < 12; i++)
-        if (abs(x - k.diem[i].x) <= 14 && abs(y - k.diem[i].y) <= 14) { thang = i; break; }
+    int nuaCot = max(14, static_cast<int>((k.truc.right - k.truc.left) / 28));
+    for (int i = 0; i < 12; i++) {
+        bool trung = bieuDoCot
+                         ? (abs(x - k.diem[i].x) <= nuaCot && y >= k.truc.top && y <= k.truc.bottom)
+                         : (abs(x - k.diem[i].x) <= 14 && abs(y - k.diem[i].y) <= 14);
+        if (trung) { thang = i; break; }
+    }
     if (thang != thangDangXem) {
         thangDangXem = thang;
         InvalidateRect(cuaSo, &the, FALSE);
@@ -218,39 +225,65 @@ void CuaSoNhaHang::veBieuDoDoanhThu(HDC dc) {
         Gdiplus::Graphics g(dc);
         g.SetSmoothingMode(Gdiplus::SmoothingModeAntiAlias);
         g.SetPixelOffsetMode(Gdiplus::PixelOffsetModeHalf);
-        vector<Gdiplus::PointF> diem;
-        for (const POINT& p : k.diem) diem.push_back(Gdiplus::PointF(static_cast<float>(p.x), static_cast<float>(p.y)));
-        Gdiplus::RectF vungTruc(static_cast<float>(k.truc.left - 8), static_cast<float>(k.truc.top - 12),
-                                static_cast<float>(k.truc.right - k.truc.left + 16),
-                                static_cast<float>(k.truc.bottom - k.truc.top + 12));
-        g.SetClip(vungTruc);
-        Gdiplus::GraphicsPath vung;
-        vung.AddCurve(diem.data(), static_cast<INT>(diem.size()), 0.35f);
-        vung.AddLine(diem.back(), Gdiplus::PointF(diem.back().X, static_cast<float>(k.truc.bottom)));
-        vung.AddLine(Gdiplus::PointF(diem.back().X, static_cast<float>(k.truc.bottom)),
-                     Gdiplus::PointF(diem.front().X, static_cast<float>(k.truc.bottom)));
-        vung.CloseFigure();
-        Gdiplus::LinearGradientBrush toMau(Gdiplus::PointF(0, static_cast<float>(k.truc.top)),
-                                           Gdiplus::PointF(0, static_cast<float>(k.truc.bottom + 1)),
-                                           mau(Mau::CHINH, 70), mau(Mau::CHINH, 0));
-        g.FillPath(&toMau, &vung);
-        Gdiplus::Pen but(mau(Mau::CHINH), 3.0f);
-        but.SetLineJoin(Gdiplus::LineJoinRound);
-        g.DrawCurve(&but, diem.data(), static_cast<INT>(diem.size()), 0.35f);
-        g.ResetClip();
-        if (thangDangXem >= 0 && thangDangXem < 12) {
-            Gdiplus::Pen gach(mau(Mau::CHINH, 120), 1.0f);
-            gach.SetDashStyle(Gdiplus::DashStyleDash);
-            g.DrawLine(&gach, diem[thangDangXem].X, static_cast<float>(k.truc.top), diem[thangDangXem].X,
-                       static_cast<float>(k.truc.bottom));
-        }
-        Gdiplus::SolidBrush trang(Gdiplus::Color(255, 255, 255, 255)), cam(mau(Mau::CHINH));
-        Gdiplus::Pen vienDiem(mau(Mau::CHINH), 2.0f);
-        for (int i = 0; i < 12; i++) {
-            float r = i == thangDangXem ? 6.5f : 4.5f;
-            Gdiplus::RectF o(diem[i].X - r, diem[i].Y - r, 2 * r, 2 * r);
-            g.FillEllipse(i == thangDangXem ? static_cast<Gdiplus::Brush*>(&cam) : &trang, o);
-            g.DrawEllipse(&vienDiem, o);
+        if (bieuDoCot) {
+            float rongCot = max(18.0f, static_cast<float>(k.truc.right - k.truc.left) / 17.0f);
+            for (int i = 0; i < 12; i++) {
+                float caoCot = max(0.0f, static_cast<float>(k.truc.bottom - k.diem[i].y));
+                if (caoCot < 2.0f && doanhThuNam.cacThang[i] > 0) caoCot = 2.0f;
+                float xCot = static_cast<float>(k.diem[i].x) - rongCot / 2.0f;
+                float yCot = static_cast<float>(k.truc.bottom) - caoCot;
+                Gdiplus::RectF rCot(xCot, yCot, rongCot, caoCot);
+                bool re = (i == thangDangXem);
+                Gdiplus::LinearGradientBrush toCot(
+                    Gdiplus::PointF(0, static_cast<float>(k.truc.top)),
+                    Gdiplus::PointF(0, static_cast<float>(k.truc.bottom + 1)),
+                    mau(re ? Mau::CHINH_RE : Mau::CHINH, re ? 255 : 225),
+                    mau(Mau::CHINH, re ? 190 : 120));
+                if (caoCot > 0.5f) {
+                    float rad = min(6.0f, min(rongCot / 2.0f, caoCot));
+                    Gdiplus::GraphicsPath pCot;
+                    pCot.AddArc(xCot, yCot, rad * 2, rad * 2, 180, 90);
+                    pCot.AddArc(xCot + rongCot - rad * 2, yCot, rad * 2, rad * 2, 270, 90);
+                    pCot.AddLine(xCot + rongCot, static_cast<float>(k.truc.bottom), xCot, static_cast<float>(k.truc.bottom));
+                    pCot.CloseFigure();
+                    g.FillPath(&toCot, &pCot);
+                }
+            }
+        } else {
+            vector<Gdiplus::PointF> diem;
+            for (const POINT& p : k.diem) diem.push_back(Gdiplus::PointF(static_cast<float>(p.x), static_cast<float>(p.y)));
+            Gdiplus::RectF vungTruc(static_cast<float>(k.truc.left - 8), static_cast<float>(k.truc.top - 12),
+                                    static_cast<float>(k.truc.right - k.truc.left + 16),
+                                    static_cast<float>(k.truc.bottom - k.truc.top + 12));
+            g.SetClip(vungTruc);
+            Gdiplus::GraphicsPath vung;
+            vung.AddCurve(diem.data(), static_cast<INT>(diem.size()), 0.35f);
+            vung.AddLine(diem.back(), Gdiplus::PointF(diem.back().X, static_cast<float>(k.truc.bottom)));
+            vung.AddLine(Gdiplus::PointF(diem.back().X, static_cast<float>(k.truc.bottom)),
+                         Gdiplus::PointF(diem.front().X, static_cast<float>(k.truc.bottom)));
+            vung.CloseFigure();
+            Gdiplus::LinearGradientBrush toMau(Gdiplus::PointF(0, static_cast<float>(k.truc.top)),
+                                               Gdiplus::PointF(0, static_cast<float>(k.truc.bottom + 1)),
+                                               mau(Mau::CHINH, 70), mau(Mau::CHINH, 0));
+            g.FillPath(&toMau, &vung);
+            Gdiplus::Pen but(mau(Mau::CHINH), 3.0f);
+            but.SetLineJoin(Gdiplus::LineJoinRound);
+            g.DrawCurve(&but, diem.data(), static_cast<INT>(diem.size()), 0.35f);
+            g.ResetClip();
+            if (thangDangXem >= 0 && thangDangXem < 12) {
+                Gdiplus::Pen gach(mau(Mau::CHINH, 120), 1.0f);
+                gach.SetDashStyle(Gdiplus::DashStyleDash);
+                g.DrawLine(&gach, diem[thangDangXem].X, static_cast<float>(k.truc.top), diem[thangDangXem].X,
+                           static_cast<float>(k.truc.bottom));
+            }
+            Gdiplus::SolidBrush trang(Gdiplus::Color(255, 255, 255, 255)), cam(mau(Mau::CHINH));
+            Gdiplus::Pen vienDiem(mau(Mau::CHINH), 2.0f);
+            for (int i = 0; i < 12; i++) {
+                float r = i == thangDangXem ? 6.5f : 4.5f;
+                Gdiplus::RectF o(diem[i].X - r, diem[i].Y - r, 2 * r, 2 * r);
+                g.FillEllipse(i == thangDangXem ? static_cast<Gdiplus::Brush*>(&cam) : &trang, o);
+                g.DrawEllipse(&vienDiem, o);
+            }
         }
     }
 
