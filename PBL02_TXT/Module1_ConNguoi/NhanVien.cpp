@@ -13,7 +13,10 @@ double NhanVien::getLuongCoBan() const { return luongCoBan; }
 double NhanVien::getPhuCap() const { return phuCap; }
 int NhanVien::getSoNgayCong() const { return soNgayCong; }
 int NhanVien::getSoNgayNghi() const { return soNgayNghi; }
-double NhanVien::tinhLuong() const { return round(luongCoBan * soNgayCong / 26.0) + phuCap; }
+double NhanVien::tinhLuong() const {
+    if (soNgayCong <= 0) return 0;
+    return round(luongCoBan * soNgayCong / 26.0) + phuCap;
+}
 
 vector<string> NhanVien::cacCot() const {
     return {ma, ten, soDienThoai, gioiTinh, chucVu, LuuTru::dinhDangSo(luongCoBan),

@@ -7,7 +7,6 @@
 #include "../Module0_CTDL/BangBam.h"
 #include "../Module1_ConNguoi/KhachHang.h"
 #include "../Module1_ConNguoi/NhanVien.h"
-#include "../Module1_ConNguoi/PhanCong.h"
 #include "../Module2_ThucDon/Mon.h"
 #include "../Module3_BanHang/Ban.h"
 #include "../Module3_BanHang/HoaDon.h"
@@ -26,7 +25,6 @@ class QuanLy {
     vector<unique_ptr<Mon>> dsMon;
     vector<HoaDon> dsHoaDon;
     vector<Ban> dsBan;
-    vector<PhanCong> dsPhanCong;
 
     // Chi muc bang bam (ma -> vi tri trong vector) giup tra cuu O(1) trung binh
     BangBam<string, size_t> chiMucKhachHang;

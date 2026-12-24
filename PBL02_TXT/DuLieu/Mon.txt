@@ -1,27 +1,27 @@
-MA0003|MONAN|Phở bò tái|45000|40|DuLieu/AnhMon/MA0003.jpg
-MA0004|MONAN|Phở gà|40000|40|DuLieu/AnhMon/MA0004.jpg
-MA0005|MONAN|Bún bò Huế|45000|35|DuLieu/AnhMon/MA0005.jpg
-MA0006|MONAN|Bún chả Hà Nội|45000|30|DuLieu/AnhMon/MA0006.jpg
-MA0007|MONAN|Bún riêu cua|40000|30|DuLieu/AnhMon/MA0007.jpg
-MA0008|MONAN|Bún thịt nướng|40000|30|DuLieu/AnhMon/MA0008.jpg
-MA0009|MONAN|Bún mắm nêm|40000|25|DuLieu/AnhMon/MA0009.jpg
-MA0010|MONAN|Hủ tiếu Nam Vang|45000|30|DuLieu/AnhMon/MA0010.jpg
+MA0003|MONAN|Phở bò tái|45000|29|DuLieu/AnhMon/MA0003.jpg
+MA0004|MONAN|Phở gà|40000|30|DuLieu/AnhMon/MA0004.jpg
+MA0005|MONAN|Bún bò Huế|45000|30|DuLieu/AnhMon/MA0005.jpg
+MA0006|MONAN|Bún chả Hà Nội|45000|25|DuLieu/AnhMon/MA0006.jpg
+MA0007|MONAN|Bún riêu cua|40000|29|DuLieu/AnhMon/MA0007.jpg
+MA0008|MONAN|Bún thịt nướng|40000|28|DuLieu/AnhMon/MA0008.jpg
+MA0009|MONAN|Bún mắm nêm|40000|24|DuLieu/AnhMon/MA0009.jpg
+MA0010|MONAN|Hủ tiếu Nam Vang|45000|28|DuLieu/AnhMon/MA0010.jpg
 MA0011|MONAN|Mì xào hải sản|55000|25|DuLieu/AnhMon/MA0011.jpg
 MA0012|MONAN|Mì Quảng gà|40000|30|DuLieu/AnhMon/MA0012.jpg
 MA0013|MONAN|Cao lầu|45000|20|DuLieu/AnhMon/MA0013.jpg
 MA0014|MONAN|Cơm tấm sườn bì chả|50000|40|DuLieu/AnhMon/MA0014.jpg
 MA0015|MONAN|Cơm gà xối mỡ|45000|35|DuLieu/AnhMon/MA0015.jpg
-MA0016|MONAN|Cơm chiên dương châu|40000|35|DuLieu/AnhMon/MA0016.jpg
+MA0016|MONAN|Cơm chiên dương châu|40000|32|DuLieu/AnhMon/MA0016.jpg
 MA0017|MONAN|Cơm chiên hải sản|55000|25|DuLieu/AnhMon/MA0017.jpg
 MA0018|MONAN|Cơm sườn rim|45000|30|DuLieu/AnhMon/MA0018.jpg
-MA0019|MONAN|Cơm bò lúc lắc|65000|20|DuLieu/AnhMon/MA0019.jpg
+MA0019|MONAN|Cơm bò lúc lắc|65000|19|DuLieu/AnhMon/MA0019.jpg
 MA0020|MONAN|Cơm chay thập cẩm|35000|25|DuLieu/AnhMon/MA0020.jpg
 MA0021|MONAN|Bánh mì thịt nướng|25000|50|DuLieu/AnhMon/MA0021.jpg
-MA0022|MONAN|Bánh mì ốp la|20000|50|DuLieu/AnhMon/MA0022.jpg
+MA0022|MONAN|Bánh mì ốp la|20000|49|DuLieu/AnhMon/MA0022.jpg
 MA0023|MONAN|Bánh xèo miền Tây|40000|25|DuLieu/AnhMon/MA0023.jpg
 MA0024|MONAN|Bánh cuốn nóng|35000|30|DuLieu/AnhMon/MA0024.jpg
-MA0025|MONAN|Bánh canh cua|50000|25|DuLieu/AnhMon/MA0025.jpg
-MA0026|MONAN|Bánh bèo chén|30000|30|DuLieu/AnhMon/MA0026.jpg
+MA0025|MONAN|Bánh canh cua|50000|24|DuLieu/AnhMon/MA0025.jpg
+MA0026|MONAN|Bánh bèo chén|30000|29|DuLieu/AnhMon/MA0026.jpg
 MA0027|MONAN|Gỏi cuốn tôm thịt|30000|40|DuLieu/AnhMon/MA0027.jpg
 MA0028|MONAN|Gỏi cuốn chay|25000|30|DuLieu/AnhMon/MA0028.jpg
 MA0029|MONAN|Chả giò rế|35000|40|DuLieu/AnhMon/MA0029.jpg
@@ -48,26 +48,26 @@ MA0049|MONAN|Cháo gà hành|35000|25|DuLieu/AnhMon/MA0049.jpg
 MA0050|MONAN|Xôi gà|30000|30|DuLieu/AnhMon/MA0050.jpg
 MA0051|MONAN|Mì cay hải sản|55000|30|DuLieu/AnhMon/MA0051.jpg
 MA0052|MONAN|Khoai tây chiên|30000|50|DuLieu/AnhMon/MA0052.jpg
-NU0001|NUOC|Cà phê đen đá|20000|80|DuLieu/AnhMon/NU0001.jpg
-NU0002|NUOC|Cà phê sữa đá|25000|80|DuLieu/AnhMon/NU0002.jpg
+NU0001|NUOC|Cà phê đen đá|20000|78|DuLieu/AnhMon/NU0001.jpg
+NU0002|NUOC|Cà phê sữa đá|25000|79|DuLieu/AnhMon/NU0002.jpg
 NU0003|NUOC|Bạc xỉu|28000|60|DuLieu/AnhMon/NU0003.jpg
-NU0004|NUOC|Cà phê muối|32000|50|DuLieu/AnhMon/NU0004.jpg
-NU0005|NUOC|Cà phê cốt dừa|35000|40|DuLieu/AnhMon/NU0005.jpg
+NU0004|NUOC|Cà phê muối|32000|49|DuLieu/AnhMon/NU0004.jpg
+NU0005|NUOC|Cà phê cốt dừa|35000|39|DuLieu/AnhMon/NU0005.jpg
 NU0006|NUOC|Espresso|30000|40|DuLieu/AnhMon/NU0006.jpg
 NU0007|NUOC|Cappuccino|40000|40|DuLieu/AnhMon/NU0007.jpg
-NU0008|NUOC|Latte|42000|40|DuLieu/AnhMon/NU0008.jpg
+NU0008|NUOC|Latte|42000|39|DuLieu/AnhMon/NU0008.jpg
 NU0009|NUOC|Americano|35000|40|DuLieu/AnhMon/NU0009.jpg
 NU0010|NUOC|Mocha|45000|30|DuLieu/AnhMon/NU0010.jpg
-NU0011|NUOC|Trà đào cam sả|35000|60|DuLieu/AnhMon/NU0011.jpg
+NU0011|NUOC|Trà đào cam sả|35000|59|DuLieu/AnhMon/NU0011.jpg
 NU0012|NUOC|Trà vải|35000|50|DuLieu/AnhMon/NU0012.jpg
 NU0013|NUOC|Trà chanh|15000|80|DuLieu/AnhMon/NU0013.jpg
 NU0014|NUOC|Trà tắc|15000|80|DuLieu/AnhMon/NU0014.jpg
 NU0015|NUOC|Trà sữa trân châu|30000|60|DuLieu/AnhMon/NU0015.jpg
-NU0016|NUOC|Trà sữa matcha|35000|50|DuLieu/AnhMon/NU0016.jpg
-NU0017|NUOC|Trà sữa khoai môn|35000|40|DuLieu/AnhMon/NU0017.jpg
-NU0018|NUOC|Hồng trà sữa|30000|50|DuLieu/AnhMon/NU0018.jpg
-NU0019|NUOC|Trà xanh nhài|20000|50|DuLieu/AnhMon/NU0019.jpg
-NU0020|NUOC|Trà ô long|25000|40|DuLieu/AnhMon/NU0020.jpg
+NU0016|NUOC|Trà sữa matcha|35000|49|DuLieu/AnhMon/NU0016.jpg
+NU0017|NUOC|Trà sữa khoai môn|35000|39|DuLieu/AnhMon/NU0017.jpg
+NU0018|NUOC|Hồng trà sữa|30000|49|DuLieu/AnhMon/NU0018.jpg
+NU0019|NUOC|Trà xanh nhài|20000|49|DuLieu/AnhMon/NU0019.jpg
+NU0020|NUOC|Trà ô long|25000|37|DuLieu/AnhMon/NU0020.jpg
 NU0021|NUOC|Nước cam ép|30000|40|DuLieu/AnhMon/NU0021.jpg
 NU0022|NUOC|Nước ép dưa hấu|30000|40|DuLieu/AnhMon/NU0022.jpg
 NU0023|NUOC|Nước ép táo|35000|30|DuLieu/AnhMon/NU0023.jpg

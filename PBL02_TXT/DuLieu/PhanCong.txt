@@ -8,3 +8,4 @@ PC0007|NV0007|Phục vụ khu vực bàn B06 - B10|01/12/2026
 PC0008|NV0008|Phục vụ khu vực bàn B11 - B16 và đón khách|01/12/2026
 PC0009|NV0009|Giám sát ca làm việc và kiểm tra tồn kho thực đơn|01/12/2026
 PC0010|NV0010|Pha chế đồ uống ca tối và chuẩn bị topping|01/12/2026
+PC0011|NV0001|Bao cao kinh doanh thang nay|23/12/2026

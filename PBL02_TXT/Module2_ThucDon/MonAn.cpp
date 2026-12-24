@@ -8,9 +8,12 @@ bool MonAn::laMonChay() const { return monChay; }
 string MonAn::getLoai() const { return "Mon an"; }
 
 string MonAn::hienThiChiTiet() const {
-    return "Kem: " + monKem + ", " + (monChay ? "Chay" : "Man");
+    if (monChay) return "Kem: " + monKem + ", Chay";
+    return "Kem: " + monKem + ", Man";
 }
 
 vector<string> MonAn::cacCotChiTiet() const {
-    return {ma, monKem, to_string(monChay ? 1 : 0)};
+    string chayChuoi = "0";
+    if (monChay) chayChuoi = "1";
+    return {ma, monKem, chayChuoi};
 }

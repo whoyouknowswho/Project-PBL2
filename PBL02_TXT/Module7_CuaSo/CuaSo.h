@@ -4,6 +4,7 @@
 #include "TienIch.h"
 #include "ChuDe.h"
 #include "AnhMon.h"
+#include "HopThoai.h"
 #include "GiaoDien.h"
 #include "../Module4_QuanLy/DichVuNhaHang.h"
 #include <commctrl.h>
@@ -12,34 +13,29 @@
 
 using namespace std;
 
-enum Trang { TRANG_CHU = 100, KHACH_HANG, NHAN_VIEN, PHAN_CONG, BAN_AN, THUC_DON, BAN_HANG, BAO_CAO,
-             TAI_KHOAN, MAT_KHAU, DANG_XUAT, HO_SO_CUA_TOI, HOA_DON_CUA_TOI, DAT_MON, DON_DAT };
+enum Trang { TRANG_CHU = 100, KHACH_HANG, NHAN_VIEN, BAN_AN, THUC_DON, BAN_HANG, BAO_CAO,
+             TAI_KHOAN, MAT_KHAU, DANG_XUAT, HO_SO_CUA_TOI, HOA_DON_CUA_TOI, HOA_DON_NHAN_VIEN, DAT_MON, DON_DAT };
 enum DieuKhien {
     TIM_KIEM = 200, LOC_LOAI, SAP_XEP, CON_HANG, LOC_BAO_CAO, LOC_DEN_NGAY,
     BANG_CHINH = 210, BANG_GIO, BANG_TON,
     DANH_SACH_MON = 214,
-    LOC_NAM_DOANHTHU,
     DANH_SACH_THUCDON,
     O_MA = 300, O_TEN, O_SDT, O_GIOITINH, O_DIEM, O_CHUCVU, O_LUONG, O_PHUCAP,
     O_NGAYCONG, O_NGAYNGHI,
-    O_LOAI, O_GIA, O_TON, O_CAY, O_CHAY, O_SIZE, O_NHAPKHO, O_ANH,
-    O_NGAY = 330, O_KHACH, O_NHANVIEN, O_SOLUONG, O_TONG, GOI_Y_KHACH, O_BAN_CHON,
-    O_SOGHE, O_BAN_DICH, O_PC_NV, O_PC_NHIEMVU, O_PC_NGAY,
+    O_LOAI, O_GIA, O_TON, O_CAY, O_CHAY, O_SIZE, O_CODA, O_NHAPKHO, O_ANH,
+    O_NGAY = 330, O_KHACH, O_NHANVIEN, O_SOLUONG, O_TONG, GOI_Y_KHACH, O_BAN_CHON, O_SOGHE,
     O_USER = 350, O_PASS, O_CONFIRM, O_ROLE, O_OLDPASS, O_EMAIL = 355,
     O_HANG = 360, O_UUDAI, NHAN_HOSO, NHAN_SIZE = 363,
     NHAN_KY_BAOCAO = 370,
     NHAN_MON_CHON, NHAN_GIO_TRONG, NHAN_KHACH,
-    NUT_LUU = 400, NUT_MOI, NUT_XOA, NUT_NHAPKHO, NUT_THEM_GIO,
-    NUT_XOA_GIO, NUT_HUY_GIO, NUT_THANHTOAN, NUT_BAOCAO, NUT_HOADON,
-    NUT_DANGNHAP, NUT_TAOTAIKHOAN, NUT_DOIMATKHAU,
+    NUT_LUU = 400, NUT_MOI, NUT_SUA, NUT_XOA, NUT_NHAPKHO, NUT_THEM_GIO,
+    NUT_XOA_GIO, NUT_HUY_GIO, NUT_GIAM_GIO, NUT_TANG_GIO, NUT_THANHTOAN, NUT_BAOCAO, NUT_HOADON,
+    NUT_DANGNHAP, NUT_TAOTAIKHOAN, NUT_DOIMATKHAU, NUT_HIEN_MK,
     NUT_MO_DANGKY, NUT_DANGKY, NUT_VE_DANGNHAP,
     NUT_GUI_DON, NUT_HUY_DON, NUT_THANHTOAN_DON, NUT_LAMMOI_DON,
     NUT_BC_HOMNAY, NUT_BC_THANG, NUT_BC_TATCA,
     NUT_NHOM_THUCAN, NUT_NHOM_NUOC,
-    NUT_GIAM_SL, NUT_TANG_SL, NUT_CHON_ANH,
-    NUT_BIEUDO_DUONG, NUT_BIEUDO_COT,
-    NUT_LOC_BAN_TATCA, NUT_LOC_BAN_TRONG, NUT_LOC_BAN_CONGUOI,
-    NUT_MO_BAN, NUT_TRA_BAN, NUT_CHUYEN_BAN
+    NUT_GIAM_SL, NUT_TANG_SL, NUT_CHON_ANH, NUT_THEM_BAN, NUT_MO_BAN, NUT_TRA_BAN
 };
 
 enum class KieuNut { Phu, Chinh, NguyHiem, ThanhBen, Tab, TabChon, Chip, ChipChon };
@@ -85,6 +81,7 @@ class CuaSoNhaHang {
     map<HWND, COLORREF> mauChuNhan;
     HWND nutDangRe = nullptr;
     wstring thongBao = L"Sẵn sàng";
+    bool thongBaoThanhCong = false;
 
     // Trang thai nghiep vu giu giua cac trang (nhu ban cu).
     int nhomDatMon = 0, nhomThucDon = 0, vaiTroTao = 0;
@@ -96,14 +93,7 @@ class CuaSoNhaHang {
     vector<DonDatMon> donDatHienThi;
     BaoCaoKinhDoanh baoCaoHienTai;
     string phamViBaoCao, denNgayBaoCao;
-    int namBieuDo = 0;
-    bool bieuDoCot = false;
-    DoanhThuNam doanhThuNam;
-    int thangDangXem = -1;
-    int locBan = 0;
-    vector<Ban> banHienThi;
-    vector<string> dsMaBanChon, dsMaBanDich, dsMaNvPhanCong;
-    vector<PhanCong> phanCongHienThi;
+    vector<string> dsMaBanChon;
 
     // DieuKhien.cpp
     HWND tao(const wchar_t* lop, const wstring& noiDung, DWORD kieu,
@@ -169,25 +159,26 @@ class CuaSoNhaHang {
     // TrangCaNhan.cpp
     void trangTaiKhoan();
     void trangMatKhau();
+    void capNhatHienMatKhau();
     void trangHoSoKhachHang();
     void veHoSoKhachHang(HDC dc);
     void trangLichSuKhachHang();
+    void trangLichSuNhanVien();
     string vaiTroDuocChon() const;
 
     // TrangDanhSach.cpp
     void trangDanhSach();
     void napBang();
     void chonDong();
-    void luuBieuMau();
+    void moChiTiet();
+    void moThemMoi();
     void xoaBanGhi();
 
     // TrangThucDon.cpp
     void trangThucDon();
     void napThucDonAnh();
     int monThucDonDaChon() const;
-    void doiLoaiMon();
-    void chonAnhMon();
-    void capNhatNutAnh();
+    void moNhapKho();
 
     // TrangBanHang.cpp
     void trangBanHang();
@@ -203,6 +194,7 @@ class CuaSoNhaHang {
     void themVaoGio();
     void thanhToan();
     void doiSoLuong(int buoc);
+    void doiSoLuongGio(int buoc);
     void tinhTongGio(double& tamTinh, double& giam) const;
     RECT vungTongGio() const;
     string khachDaChon() const;
@@ -215,11 +207,6 @@ class CuaSoNhaHang {
     void napBanAn();
     void chonBanAn();
     void xuLyBanAn(int id);
-
-    // TrangPhanCong.cpp
-    void trangPhanCong();
-    void napPhanCong();
-    void chonPhanCong();
 
     // TrangDonDat.cpp
     void trangDonDat();
@@ -235,11 +222,6 @@ class CuaSoNhaHang {
     void trangChu();
     void trangChuKhachHang();
     void veThongKeTongQuan(HDC dc);
-    void trangBieuDoDoanhThu();
-    void napBieuDoDoanhThu();
-    RECT vungBieuDo() const;
-    void veBieuDoDoanhThu(HDC dc);
-    void diChuyenBieuDo(int x, int y);
 
 public:
     explicit CuaSoNhaHang(DichVuNhaHang& dichVuNhaHang);

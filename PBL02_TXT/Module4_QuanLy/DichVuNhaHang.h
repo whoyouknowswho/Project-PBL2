@@ -15,7 +15,7 @@ struct DuLieuMon {
     string ma;
     string ten;
     string loai = "Mon an";
-    string monKem = "Rau sống";
+    string monKem = "Không";
     string toppingKem = "Không";
     string hinhAnh;
     double gia = 0;
@@ -45,15 +45,6 @@ struct BaoCaoKinhDoanh {
     int soHoaDon = 0;
     string monBanChay = "Chưa có dữ liệu";
     vector<HoaDon> hoaDon;
-};
-
-// Doanh thu 12 thang trong mot nam (phuc vu bieu do duong / cot)
-struct DoanhThuNam {
-    vector<double> cacThang = vector<double>(12, 0);
-    vector<int> cacNam;
-    double tongTien = 0;
-    int soHoaDon = 0;
-    int soHoaDonBoQua = 0;
 };
 
 // Don dat mon do khach hang gui len (trang thai: CHO / XONG / HUY)
@@ -88,18 +79,30 @@ class DichVuNhaHang {
 
     // ---- Ho tro nghiep vu noi bo ----
     bool ngayDatHopLe(const string& ngay) const;
+    bool coDonChoTheoBan(const string& maBan, const string& boQuaMaDon = "") const;
     DonDatMon& timDonDat(const string& ma);
+    string taoHoSoVaTaiKhoanKhach(const string& tenDangNhap, const string& matKhau, const string& xacNhan,
+                                  const string& hoTen, const string& dienThoai, const string& gioiTinh,
+                                  const string& email);
     HoaDon lapDuTinh(const string& ma, const string& ngay, const string& khach,
-                     const vector<YeuCauMon>& gioHang);
-    void hoanTatThanhToan(const HoaDon& hoaDon, const vector<YeuCauMon>& gioHang);
+                     const vector<YeuCauMon>& gioHang, const string& boQuaMaDon = "");
+    HoaDon xemTruocHoaDonNoiBo(const string& ma, const string& ngay, const string& khach,
+                               const string& nhanVien, const vector<YeuCauMon>& gioHang,
+                               const string& maBan, const string& boQuaMaDon);
+    void hoanTatThanhToan(const HoaDon& hoaDon, const vector<YeuCauMon>& gioHang,
+                          const string& boQuaMaDon = "");
     void xoaTaiKhoanLienKet(const string& vaiTro, const string& maHoSo);
 
 public:
     // ---- 1. Khoi tao & tien ich nghiep vu ----
     bool khoiTao();  // Tra ve true neu chua co tai khoan nao (can thiet lap quan ly dau tien)
     static string ngayHomNay();
+    static double giaTheoSize(const Mon& mon, const string& sizeLy);
+    static string tenHienThiMon(const Mon& mon, const string& sizeLy, bool coDa);
     string maHoaDonMoi() const;
     string maMonMoi(const string& loai) const;
+    int soLuongDangGiu(const string& maMon, const string& boQuaMaDon = "") const;
+    int tonKhoKhaDung(const string& maMon, const string& boQuaMaDon = "") const;
     TongGioHang tinhTamTinhGio(const vector<YeuCauMon>& gioHang, const string& maKhach = "") const;
 
     // ---- 2. Phien dang nhap & quan ly tai khoan ----
@@ -137,20 +140,15 @@ public:
     void xoaMon(const string& ma);
     void nhapKho(const string& ma, int soLuong);
 
-    // ---- 5. Quan ly ban an & phan cong nhiem vu ----
+    // ---- 5. Danh sach ban an ----
     const vector<Ban>& danhSachBan() const;
-    string luuBan(const Ban& ban, bool themMoi);
-    void xoaBan(const string& maBan);
+    string themBan(int soGhe);
     void doiTrangThaiBan(const string& maBan, const string& trangThaiMoi);
-    void chuyenBan(const string& maBanCu, const string& maBanMoi);
-
-    vector<PhanCong> danhSachPhanCong() const;
-    string luuPhanCong(const PhanCong& pc, bool themMoi);
-    void xoaPhanCong(const string& maPhanCong);
 
     // ---- 6. Ban hang tai quay & ho so khach hang ----
     const KhachHang& hoSoCuaToi() const;
     vector<HoaDon> hoaDonCuaToi() const;
+    vector<HoaDon> hoaDonCuaNhanVien() const;
     HoaDon hoaDonDuocXem(const string& maHoaDon) const;
     HoaDon xemTruocHoaDon(const string& ma, const string& ngay, const string& khach,
                           const string& nhanVien, const vector<YeuCauMon>& gioHang, const string& maBan = "");
@@ -168,7 +166,6 @@ public:
     // ---- 8. Bao cao & thong ke doanh thu ----
     BaoCaoKinhDoanh baoCao(const string& phamVi) const;
     BaoCaoKinhDoanh baoCaoTheoKhoang(const string& tuNgay, const string& denNgay) const;
-    DoanhThuNam doanhThuTheoNam(int nam) const;
 };
 
 #endif

@@ -11,7 +11,7 @@ namespace LuuTru {
 enum Bang {
     Mon, MonAn, NuocUong, KhachHang, NhanVien,
     HoaDon, ChiTietHoaDon, DonDat, ChiTietDonDat,
-    TaiKhoan, Ban, PhanCong
+    TaiKhoan, Ban
 };
 
 using Dong = vector<string>;

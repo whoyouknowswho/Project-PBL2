@@ -104,24 +104,6 @@ bool maAnhHopLe(const string& ma) {
     return true;
 }
 
-TrucBieuDo tinhTrucBieuDo(double lonNhat) {
-    TrucBieuDo k;
-    if (lonNhat <= 0) lonNhat = 1000000;
-    double bac = pow(10, floor(log10(lonNhat / 4)));
-    k.tran = ceil(lonNhat / 4 / bac) * bac * 4;
-    if (k.tran >= 1000000000) { k.donVi = 1000000000; k.tenDonVi = L"tỷ đồng"; }
-    else if (k.tran >= 1000000) { k.donVi = 1000000; k.tenDonVi = L"triệu đồng"; }
-    else if (k.tran >= 1000) { k.donVi = 1000; k.tenDonVi = L"nghìn đồng"; }
-    else { k.donVi = 1; k.tenDonVi = L"đồng"; }
-    return k;
-}
-
-wstring nhanTruc(double giaTri) {
-    wostringstream s;
-    s << fixed << setprecision(fabs(giaTri - round(giaTri)) < 0.000001 ? 0 : 2) << giaTri;
-    return s.str();
-}
-
 wstring kyBaoCao(const string& phamVi) {
     if (phamVi.size() == 10) return L"Ngày " + rong(phamVi);
     if (phamVi.size() == 7) return L"Tháng " + rong(phamVi);

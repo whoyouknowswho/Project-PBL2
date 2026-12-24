@@ -33,12 +33,6 @@ wstring tenGioiTinh(const string& gioiTinh);
 int oAnhMinhHoa(const string& loai, const string& tenMon);
 bool maAnhHopLe(const string& ma);
 
-struct TrucBieuDo {
-    double tran = 1, donVi = 1;
-    wstring tenDonVi;
-};
-TrucBieuDo tinhTrucBieuDo(double lonNhat);
-wstring nhanTruc(double giaTri);
 wstring kyBaoCao(const string& phamVi);
 
 #endif

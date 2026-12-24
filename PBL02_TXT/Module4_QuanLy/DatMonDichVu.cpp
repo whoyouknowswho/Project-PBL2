@@ -1,19 +1,53 @@
 #include "DichVuNhaHang.h"
 #include "../Module0_CTDL/HangDoi.h"
 
-#include <algorithm>
 #include <map>
 #include <stdexcept>
 
 using namespace std;
 
-// ==================== Chuyen doi du lieu don dat <-> 2 tep TXT (3NF) ====================
+// Gộp các dòng trùng (cùng mã món, cùng size ly, cùng tùy chọn đá)
+static vector<YeuCauMon> gopYeuCauMon(const vector<YeuCauMon>& danhSach) {
+    vector<YeuCauMon> ketQua;
+    for (int i = 0; i < (int)danhSach.size(); i++) {
+        const YeuCauMon& muc = danhSach[i];
+        bool daGop = false;
+        for (int j = 0; j < (int)ketQua.size(); j++) {
+            if (ketQua[j].maMon == muc.maMon &&
+                ketQua[j].sizeLy == muc.sizeLy &&
+                ketQua[j].coDa == muc.coDa) {
+                ketQua[j].soLuong += muc.soLuong;
+                daGop = true;
+                break;
+            }
+        }
+        if (!daGop) ketQua.push_back(muc);
+    }
+    return ketQua;
+}
 
-// Bang DonDat.txt: maDonDat|ngayDat|maKhachHang|phanTramGiam|trangThai|maHoaDon|maBan
+// Tạo mã đơn đặt mới dạng DM1, DM2, DM3... chưa tồn tại
+static string taoMaDonMoi(const vector<DonDatMon>& cacDonDat) {
+    for (int stt = 1; ; stt++) {
+        string ma = "DM" + to_string(stt);
+        bool trung = false;
+        for (int i = 0; i < (int)cacDonDat.size(); i++) {
+            if (cacDonDat[i].duTinh.getMa() == ma) {
+                trung = true;
+                break;
+            }
+        }
+        if (!trung) return ma;
+    }
+}
+
+// ==================== 1. Đọc & ghi 2 tệp DonDat.txt / ChiTietDonDat.txt ====================
+
 LuuTru::CacDong DichVuNhaHang::noiDungDonDat() const {
     LuuTru::CacDong ketQua;
-    for (const DonDatMon& don : cacDonDat) {
-        ketQua.push_back({
+    for (int i = 0; i < (int)cacDonDat.size(); i++) {
+        const DonDatMon& don = cacDonDat[i];
+        LuuTru::Dong dong = {
             don.duTinh.getMa(),
             don.duTinh.getNgayLap(),
             don.duTinh.getMaKhachHang(),
@@ -21,49 +55,49 @@ LuuTru::CacDong DichVuNhaHang::noiDungDonDat() const {
             don.trangThai,
             don.maHoaDon,
             don.duTinh.getMaBan()
-        });
+        };
+        ketQua.push_back(dong);
     }
     return ketQua;
 }
 
-// Bang ChiTietDonDat.txt: maDonDat|stt|maMon|tenMon|sizeLy|coDa|soLuong|donGia
 LuuTru::CacDong DichVuNhaHang::noiDungChiTietDonDat() const {
     LuuTru::CacDong ketQua;
-    for (const DonDatMon& don : cacDonDat) {
-        const auto& gioHang = don.duTinh.getGioHang();
+    for (int d = 0; d < (int)cacDonDat.size(); d++) {
+        const DonDatMon& don = cacDonDat[d];
+        const vector<ChiTietHoaDon>& gioHang = don.duTinh.getGioHang();
 
-        for (size_t i = 0; i < don.cacMon.size(); ++i) {
+        for (int i = 0; i < (int)don.cacMon.size(); i++) {
             const YeuCauMon& mon = don.cacMon[i];
             string tenMon = mon.maMon;
             double donGia = 0;
-            bool daTimThay = false;
 
-            // Tim lai ten mon va don gia tu ban du tinh (uu tien khop dung size ly)
-            for (const ChiTietHoaDon& chiTiet : gioHang) {
-                if (chiTiet.maMon != mon.maMon) {
-                    continue;
-                }
-                bool khopSize = chiTiet.tenMon.find("(Size " + mon.sizeLy + ")") != string::npos;
-                if (khopSize || !daTimThay) {
-                    tenMon = chiTiet.tenMon;
-                    donGia = chiTiet.donGia;
-                    daTimThay = true;
-                }
-                if (khopSize) {
-                    break;
+            // Lấy tên hiển thị và đơn giá tương ứng trong hóa đơn dự tính
+            if (i < (int)gioHang.size() && gioHang[i].maMon == mon.maMon) {
+                tenMon = gioHang[i].tenMon;
+                donGia = gioHang[i].donGia;
+            } else {
+                for (int j = 0; j < (int)gioHang.size(); j++) {
+                    if (gioHang[j].maMon == mon.maMon) {
+                        tenMon = gioHang[j].tenMon;
+                        donGia = gioHang[j].donGia;
+                        break;
+                    }
                 }
             }
 
-            ketQua.push_back({
+            string coDaChuoi = mon.coDa ? "1" : "0";
+            LuuTru::Dong dong = {
                 don.duTinh.getMa(),
                 to_string(i + 1),
                 mon.maMon,
                 tenMon,
                 mon.sizeLy,
-                to_string(mon.coDa ? 1 : 0),
+                coDaChuoi,
                 to_string(mon.soLuong),
                 LuuTru::dinhDangSo(donGia)
-            });
+            };
+            ketQua.push_back(dong);
         }
     }
     return ketQua;
@@ -71,94 +105,85 @@ LuuTru::CacDong DichVuNhaHang::noiDungChiTietDonDat() const {
 
 void DichVuNhaHang::docDonDat() {
     vector<DonDatMon> ketQua;
-    map<string, size_t> viTriTheoMa;
+    map<string, int> viTriTheoMa;
 
-    // 1. Doc thong tin chung tu DonDat.txt
-    for (const auto& dong : LuuTru::doc(LuuTru::DonDat)) {
-        if (dong.size() < 6 || dong[0].empty()) {
-            continue;
-        }
-        const string& maDon = dong[0];
-        const string& ngayDat = dong[1];
-        const string& maKhach = dong[2];
-        double phanTramGiam = LuuTru::docSoThuc(dong[3]);
-        const string& trangThai = dong[4];
-        const string& maHoaDon = dong[5];
-        string maBan = (dong.size() >= 7) ? dong[6] : "";
+    // 1. Đọc thông tin chung từ DonDat.txt
+    LuuTru::CacDong bangDon = LuuTru::doc(LuuTru::DonDat);
+    for (int i = 0; i < (int)bangDon.size(); i++) {
+        const LuuTru::Dong& d = bangDon[i];
+        if ((int)d.size() < 6 || d[0].empty()) continue;
 
-        if (maKhach.empty() || (trangThai != "CHO" && trangThai != "HUY" && trangThai != "XONG")) {
-            throw runtime_error("Dữ liệu đơn đặt món không hợp lệ. Hãy kiểm tra dữ liệu.");
+        string trangThai = d[4];
+        if (trangThai != "CHO" && trangThai != "HUY" && trangThai != "XONG") {
+            throw runtime_error("Dữ liệu đơn đặt món không hợp lệ.");
         }
+        string maBan = "";
+        if ((int)d.size() >= 7) maBan = d[6];
 
         DonDatMon don;
-        don.duTinh = HoaDon(maDon, ngayDat, maKhach, "", maBan);
-        don.duTinh.setGiamGia(phanTramGiam);
+        don.duTinh = HoaDon(d[0], d[1], d[2], "", maBan);
+        don.duTinh.setGiamGia(LuuTru::docSoThuc(d[3]));
         don.trangThai = trangThai;
-        don.maHoaDon = maHoaDon;
+        don.maHoaDon = d[5];
 
-        viTriTheoMa[maDon] = ketQua.size();
+        viTriTheoMa[d[0]] = (int)ketQua.size();
         ketQua.push_back(don);
     }
 
-    // 2. Doc danh sach mon trong tung don tu ChiTietDonDat.txt
-    for (const auto& dong : LuuTru::doc(LuuTru::ChiTietDonDat)) {
-        if (dong.size() < 8 || dong[0].empty()) {
-            continue;
-        }
-        auto it = viTriTheoMa.find(dong[0]);
-        if (it == viTriTheoMa.end()) {
-            continue;
-        }
+    // 2. Đọc chi tiết món từ ChiTietDonDat.txt
+    LuuTru::CacDong bangCT = LuuTru::doc(LuuTru::ChiTietDonDat);
+    for (int i = 0; i < (int)bangCT.size(); i++) {
+        const LuuTru::Dong& d = bangCT[i];
+        if ((int)d.size() < 8 || d[0].empty()) continue;
+        if (viTriTheoMa.count(d[0]) == 0) continue;
 
-        int soLuong = LuuTru::docSoNguyen(dong[6]);
+        int soLuong = LuuTru::docSoNguyen(d[6]);
         if (soLuong < 1 || soLuong > 1000000000) {
             throw runtime_error("Chi tiết đơn đặt món không hợp lệ.");
         }
 
-        YeuCauMon yeuCau;
-        yeuCau.maMon = dong[2];
-        yeuCau.sizeLy = dong[4].empty() ? "M" : dong[4];
-        yeuCau.coDa = LuuTru::docSoNguyen(dong[5]) != 0;
-        yeuCau.soLuong = soLuong;
+        YeuCauMon yc;
+        yc.maMon = d[2];
+        yc.sizeLy = d[4];
+        yc.coDa = (LuuTru::docSoNguyen(d[5]) != 0);
+        yc.soLuong = soLuong;
 
-        DonDatMon& don = ketQua[it->second];
-        don.cacMon.push_back(yeuCau);
-        don.duTinh.themMon({dong[2], dong[3], soLuong, LuuTru::docSoThuc(dong[7])});
+        DonDatMon& don = ketQua[viTriTheoMa[d[0]]];
+        don.cacMon.push_back(yc);
+        don.duTinh.themMon({d[2], d[3], soLuong, LuuTru::docSoThuc(d[7])});
     }
 
-    cacDonDat = move(ketQua);
+    cacDonDat = ketQua;
 }
 
-// ==================== Tra cuu & sap xep don dat mon ====================
+// ==================== 2. Tra cứu & xếp hàng đợi FIFO ====================
 
 DonDatMon& DichVuNhaHang::timDonDat(const string& ma) {
     yeuCauDangNhap();
-    string maKH = laKhachHang() ? hoSoCuaToi().getMa() : "";
+    string maKH = "";
+    if (laKhachHang()) maKH = hoSoCuaToi().getMa();
 
-    for (DonDatMon& don : cacDonDat) {
-        if (don.duTinh.getMa() != ma) {
-            continue;
-        }
-        if (laKhachHang() && don.duTinh.getMaKhachHang() != maKH) {
-            break;
-        }
-        return don;
+    for (int i = 0; i < (int)cacDonDat.size(); i++) {
+        if (cacDonDat[i].duTinh.getMa() != ma) continue;
+        if (laKhachHang() && cacDonDat[i].duTinh.getMaKhachHang() != maKH) break;
+        return cacDonDat[i];
     }
-    throw runtime_error("Không tìm thấy đơn đặt hoặc bạn không có quyền xem đơn này.");
+    throw runtime_error("Không tìm thấy đơn đặt hoặc bạn không có quyền xem.");
 }
 
-// Dung HangDoi (Queue FIFO) uu tien xep cac don dang CHO len dau theo dung thu tu dat truoc - phuc vu truoc
+// Dùng HangDoi (Queue FIFO) đưa các đơn đang CHO lên đầu theo đúng thứ tự đặt trước - xử lý trước
 vector<DonDatMon> DichVuNhaHang::danhSachDonDat() const {
     yeuCauDangNhap();
-    string maKH = laKhachHang() ? hoSoCuaToi().getMa() : "";
+    string maKH = "";
+    if (laKhachHang()) maKH = hoSoCuaToi().getMa();
 
     HangDoi<DonDatMon> hangCho;
     vector<DonDatMon> donDaXuLy;
 
-    for (const DonDatMon& don : cacDonDat) {
-        if (laKhachHang() && don.duTinh.getMaKhachHang() != maKH) {
-            continue;
-        }
+    for (int i = 0; i < (int)cacDonDat.size(); i++) {
+        const DonDatMon& don = cacDonDat[i];
+        if (laKhachHang() && don.duTinh.getMaKhachHang() != maKH) continue;
+
         if (don.trangThai == "CHO") {
             hangCho.day(don);
         } else {
@@ -170,56 +195,50 @@ vector<DonDatMon> DichVuNhaHang::danhSachDonDat() const {
     while (!hangCho.rong()) {
         ketQua.push_back(hangCho.lay());
     }
-    for (const DonDatMon& don : donDaXuLy) {
-        ketQua.push_back(don);
+    // Đơn đã xong/hủy xếp mới nhất ở trên
+    for (int i = (int)donDaXuLy.size() - 1; i >= 0; i--) {
+        ketQua.push_back(donDaXuLy[i]);
     }
     return ketQua;
 }
 
-// ==================== Gui, huy va thanh toan don dat mon ====================
+// ==================== 3. Đặt món, hủy đơn & thanh toán đơn ====================
 
 HoaDon DichVuNhaHang::duTinhDatMon(const vector<YeuCauMon>& gioHang) {
     return lapDuTinh("", "", hoSoCuaToi().getMa(), gioHang);
 }
 
 string DichVuNhaHang::datMon(const string& ngay, const vector<YeuCauMon>& gioHang, const string& maBan) {
-    if (!maBan.empty() && duLieu.timBan(maBan) == nullptr) {
-        throw runtime_error("Bàn được chọn không tồn tại.");
+    const KhachHang& khach = hoSoCuaToi();
+    if (!maBan.empty()) {
+        Ban* ban = duLieu.timBan(maBan);
+        if (ban == nullptr) throw runtime_error("Bàn được chọn không tồn tại.");
+        if (ban->trangThai == "CO_NGUOI") throw runtime_error("Bàn đang có người. Hãy chọn bàn trống khác.");
+        if (coDonChoTheoBan(maBan)) throw runtime_error("Bàn được chọn đã có đơn đặt đang chờ.");
     }
 
-    HoaDon duTinh = duTinhDatMon(gioHang);
+    vector<YeuCauMon> gioGop = gopYeuCauMon(gioHang);
+    HoaDon duTinh = duTinhDatMon(gioGop);
     if (!ngayDatHopLe(ngay)) {
-        throw runtime_error("Ngày đặt không hợp lệ (dd/mm/yyyy).");
+        throw runtime_error("Ngày đặt không hợp lệ (dd/mm/yyyy và không sau hôm nay).");
     }
 
-    // Sinh ma don dat mon duy nhat dang DM1, DM2, DM3...
-    string maDon = "DM1";
-    for (unsigned long long stt = 1; ; ++stt) {
-        string maUngVien = "DM" + to_string(stt);
-        bool daTrung = any_of(cacDonDat.begin(), cacDonDat.end(),
-                              [&](const DonDatMon& d) { return d.duTinh.getMa() == maUngVien; });
-        if (!daTrung) {
-            maDon = maUngVien;
-            break;
-        }
-    }
-
+    string maDon = taoMaDonMoi(cacDonDat);
     DonDatMon donMoi;
-    donMoi.duTinh = HoaDon(maDon, ngay, hoSoCuaToi().getMa(), "", maBan);
-    for (const ChiTietHoaDon& chiTiet : duTinh.getGioHang()) {
-        donMoi.duTinh.themMon(chiTiet);
+    donMoi.duTinh = HoaDon(maDon, ngay, khach.getMa(), "", maBan);
+    const vector<ChiTietHoaDon>& dsCT = duTinh.getGioHang();
+    for (int i = 0; i < (int)dsCT.size(); i++) {
+        donMoi.duTinh.themMon(dsCT[i]);
     }
-    donMoi.duTinh.setGiamGia(hoSoCuaToi().getPhanTramGiam());
-    donMoi.cacMon = gioHang;
+    donMoi.duTinh.setGiamGia(khach.getPhanTramGiam());
+    donMoi.cacMon = gioGop;
 
-    // Luu ban sao du phong de khoi phuc neu ghi tep gap loi
     vector<DonDatMon> banSaoCu = cacDonDat;
     try {
         cacDonDat.push_back(donMoi);
         if (!maBan.empty()) {
-            if (Ban* ban = duLieu.timBan(maBan)) {
-                ban->trangThai = "CO_NGUOI";
-            }
+            Ban* ban = duLieu.timBan(maBan);
+            if (ban != nullptr) ban->trangThai = "CO_NGUOI";
         }
         luuThayDoi();
     } catch (...) {
@@ -230,17 +249,19 @@ string DichVuNhaHang::datMon(const string& ngay, const vector<YeuCauMon>& gioHan
 }
 
 void DichVuNhaHang::huyDonDat(const string& ma) {
-    if (!laKhachHang()) {
-        yeuCauNhanVien();
-    }
+    if (!laKhachHang()) yeuCauNhanVien();
 
     DonDatMon& don = timDonDat(ma);
-    if (don.trangThai != "CHO") {
-        throw runtime_error("Chỉ có thể hủy đơn đang chờ.");
-    }
+    if (don.trangThai != "CHO") throw runtime_error("Chỉ có thể hủy đơn đang chờ.");
 
     vector<DonDatMon> banSaoCu = cacDonDat;
     don.trangThai = "HUY";
+    string maBan = don.duTinh.getMaBan();
+    if (!maBan.empty() && !coDonChoTheoBan(maBan, ma)) {
+        Ban* ban = duLieu.timBan(maBan);
+        if (ban != nullptr) ban->trangThai = "TRONG";
+    }
+
     try {
         luuThayDoi();
     } catch (...) {
@@ -252,17 +273,10 @@ void DichVuNhaHang::huyDonDat(const string& ma) {
 HoaDon DichVuNhaHang::xemTruocDonDat(const string& ma, const string& ngay, const string& nhanVien) {
     yeuCauNhanVien();
     const DonDatMon& don = timDonDat(ma);
-    if (don.trangThai != "CHO") {
-        throw runtime_error("Đơn này đã hủy hoặc đã thanh toán.");
-    }
-    return xemTruocHoaDon(
-        "HD_" + ma,
-        ngay,
-        don.duTinh.getMaKhachHang(),
-        nhanVien,
-        don.cacMon,
-        don.duTinh.getMaBan()
-    );
+    if (don.trangThai != "CHO") throw runtime_error("Đơn này đã hủy hoặc đã thanh toán.");
+
+    return xemTruocHoaDonNoiBo("HD_" + ma, ngay, don.duTinh.getMaKhachHang(),
+                               nhanVien, don.cacMon, don.duTinh.getMaBan(), ma);
 }
 
 HoaDon DichVuNhaHang::thanhToanDonDat(const string& ma, const string& ngay, const string& nhanVien) {
@@ -270,7 +284,7 @@ HoaDon DichVuNhaHang::thanhToanDonDat(const string& ma, const string& ngay, cons
     vector<DonDatMon> banSaoCu = cacDonDat;
     DonDatMon& don = timDonDat(ma);
 
-    hoanTatThanhToan(hoaDon, don.cacMon);
+    hoanTatThanhToan(hoaDon, don.cacMon, ma);
     don.trangThai = "XONG";
     don.maHoaDon = hoaDon.getMa();
 

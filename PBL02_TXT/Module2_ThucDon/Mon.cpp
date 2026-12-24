@@ -22,6 +22,7 @@ void Mon::congTonKho(int soLuong) {
 }
 
 vector<string> Mon::cacCot() const {
-    return {ma, getLoai() == "Nuoc uong" ? "NUOC" : "MONAN", ten,
-            LuuTru::dinhDangSo(gia), to_string(tonKho), hinhAnh};
+    string maLoai = "MONAN";
+    if (getLoai() == "Nuoc uong") maLoai = "NUOC";
+    return {ma, maLoai, ten, LuuTru::dinhDangSo(gia), to_string(tonKho), hinhAnh};
 }

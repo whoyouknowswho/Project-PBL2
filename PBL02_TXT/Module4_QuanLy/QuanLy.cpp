@@ -1,52 +1,33 @@
 #include "QuanLy.h"
 
-namespace {
-
-// Dung lai bang bam (ma -> chi so trong vector) cho mot danh sach bat ky
-template <typename DanhSach, typename HamLayMa>
-void xayDungChiMuc(const DanhSach& ds, BangBam<string, size_t>& chiMuc, HamLayMa layMa) {
-    chiMuc.xoaHet();
-    for (size_t i = 0; i < ds.size(); ++i) {
-        chiMuc.chen(layMa(ds[i]), i);
-    }
-}
-
-// Tra cuu con tro phan tu trong vector thong qua chi muc bang bam O(1)
-template <typename DoiTuong>
-DoiTuong* timTheoChiMuc(vector<DoiTuong>& ds, BangBam<string, size_t>& chiMuc, const string& maCanTim) {
-    size_t* viTri = chiMuc.tim(maCanTim);
-    if (viTri == nullptr || *viTri >= ds.size()) {
-        return nullptr;
-    }
-    return &ds[*viTri];
-}
-
-}  // namespace
-
-// ==================== Cap nhat chi muc bang bam ====================
+// ==================== Xây dựng lại 4 bảng băm O(1) ====================
 
 void QuanLy::capNhatChiMucKhach() {
-    xayDungChiMuc(dsKhachHang, chiMucKhachHang, [](const KhachHang& khach) {
-        return khach.getMa();
-    });
+    chiMucKhachHang.xoaHet();
+    for (size_t i = 0; i < dsKhachHang.size(); i++) {
+        chiMucKhachHang.chen(dsKhachHang[i].getMa(), i);
+    }
 }
 
 void QuanLy::capNhatChiMucNhanVien() {
-    xayDungChiMuc(dsNhanVien, chiMucNhanVien, [](const NhanVien& nhanVien) {
-        return nhanVien.getMa();
-    });
+    chiMucNhanVien.xoaHet();
+    for (size_t i = 0; i < dsNhanVien.size(); i++) {
+        chiMucNhanVien.chen(dsNhanVien[i].getMa(), i);
+    }
 }
 
 void QuanLy::capNhatChiMucMon() {
-    xayDungChiMuc(dsMon, chiMucMon, [](const unique_ptr<Mon>& mon) {
-        return mon->getMa();
-    });
+    chiMucMon.xoaHet();
+    for (size_t i = 0; i < dsMon.size(); i++) {
+        chiMucMon.chen(dsMon[i]->getMa(), i);
+    }
 }
 
 void QuanLy::capNhatChiMucBan() {
-    xayDungChiMuc(dsBan, chiMucBan, [](const Ban& ban) {
-        return ban.maBan;
-    });
+    chiMucBan.xoaHet();
+    for (size_t i = 0; i < dsBan.size(); i++) {
+        chiMucBan.chen(dsBan[i].maBan, i);
+    }
 }
 
 void QuanLy::capNhatTatCaChiMuc() {
@@ -56,24 +37,28 @@ void QuanLy::capNhatTatCaChiMuc() {
     capNhatChiMucBan();
 }
 
-// ==================== Tra cuu O(1) theo ma ====================
+// ==================== Tra cứu nhanh theo mã bằng bảng băm ====================
 
 KhachHang* QuanLy::timKhach(const string& maCanTim) {
-    return timTheoChiMuc(dsKhachHang, chiMucKhachHang, maCanTim);
+    size_t* viTri = chiMucKhachHang.tim(maCanTim);
+    if (viTri == nullptr || *viTri >= dsKhachHang.size()) return nullptr;
+    return &dsKhachHang[*viTri];
 }
 
 NhanVien* QuanLy::timNhanVien(const string& maCanTim) {
-    return timTheoChiMuc(dsNhanVien, chiMucNhanVien, maCanTim);
+    size_t* viTri = chiMucNhanVien.tim(maCanTim);
+    if (viTri == nullptr || *viTri >= dsNhanVien.size()) return nullptr;
+    return &dsNhanVien[*viTri];
 }
 
 Ban* QuanLy::timBan(const string& maCanTim) {
-    return timTheoChiMuc(dsBan, chiMucBan, maCanTim);
+    size_t* viTri = chiMucBan.tim(maCanTim);
+    if (viTri == nullptr || *viTri >= dsBan.size()) return nullptr;
+    return &dsBan[*viTri];
 }
 
 Mon* QuanLy::timMon(const string& maCanTim) {
     size_t* viTri = chiMucMon.tim(maCanTim);
-    if (viTri == nullptr || *viTri >= dsMon.size()) {
-        return nullptr;
-    }
+    if (viTri == nullptr || *viTri >= dsMon.size()) return nullptr;
     return dsMon[*viTri].get();
 }

@@ -4,50 +4,67 @@
 
 using namespace std;
 
+void CuaSoNhaHang::capNhatHienMatKhau() {
+    wchar_t kyTu = daDanhDau(NUT_HIEN_MK) ? 0 : L'*';
+    for (int id : {O_OLDPASS, O_PASS, O_CONFIRM}) {
+        if (HWND e = o(id)) {
+            SendMessageW(e, EM_SETPASSWORDCHAR, static_cast<WPARAM>(kyTu), 0);
+            InvalidateRect(e, nullptr, TRUE);
+        }
+    }
+}
+
 void CuaSoNhaHang::trangTaiKhoan() {
-    int x = BoCuc::X0 + 28, w = 524, y = BoCuc::Y0;
+    int rongTrai = min(560, phaiNoiDung() - BoCuc::X0);
+    int xCard = BoCuc::X0 + max(0, (phaiNoiDung() - BoCuc::X0 - rongTrai) / 2);
+    int x = xCard + 24, w = rongTrai - 48, y = BoCuc::Y0;
     int nua = (w - 16) / 2;
-    int caoThe = vaiTroTao == 1 ? 376 : 560;
-    themThe({BoCuc::X0, y, BoCuc::X0 + 580, y + caoThe});
+    int caoThe = vaiTroTao == 1 ? 456 : 566;
+    themThe({xCard, y, xCard + rongTrai, y + caoThe});
     themDauThe(x, y + 20, w, Icon::TAI_KHOAN, L"Cấp tài khoản mới",
                L"Mã nhân viên (NV...) và mã khách hàng (KH...) được tạo tự động.");
-    nhap(L"Tên đăng nhập", O_USER, x, y + 76, nua);
-    chon(L"Vai trò", O_ROLE, x + nua + 16, y + 76, w - nua - 16, {L"Nhân viên", L"Quản lý", L"Khách hàng"});
+    nhap(L"Tên đăng nhập", O_USER, x, y + 74, nua);
+    chon(L"Vai trò", O_ROLE, x + nua + 16, y + 74, w - nua - 16, {L"Nhân viên", L"Quản lý", L"Khách hàng"});
     chonMuc(O_ROLE, vaiTroTao);
-    nhap(L"Mật khẩu", O_PASS, x, y + 148, nua, L"", true);
-    nhap(L"Nhập lại mật khẩu", O_CONFIRM, x + nua + 16, y + 148, w - nua - 16, L"", true);
+    nhap(L"Mật khẩu", O_PASS, x, y + 144, nua, L"", true);
+    nhap(L"Nhập lại mật khẩu", O_CONFIRM, x + nua + 16, y + 144, w - nua - 16, L"", true);
+    danhDau(L"Hiện mật khẩu", NUT_HIEN_MK, x, y + 214, 180, false);
 
     if (vaiTroTao == 0) {
-        nhap(L"Họ và tên nhân viên", O_TEN, x, y + 220, w);
-        nhap(L"Số điện thoại (10 số, đầu 0)", O_SDT, x, y + 292, nua);
-        chon(L"Giới tính", O_GIOITINH, x + nua + 16, y + 292, w - nua - 16, {L"Nam", L"Nữ", L"Khác"});
+        nhap(L"Họ và tên nhân viên", O_TEN, x, y + 250, w);
+        nhap(L"Số điện thoại (10 số, đầu 0)", O_SDT, x, y + 320, nua);
+        chon(L"Giới tính", O_GIOITINH, x + nua + 16, y + 320, w - nua - 16, {L"Nam", L"Nữ", L"Khác"});
         int ba = (w - 24) / 3;
-        nhap(L"Chức vụ", O_CHUCVU, x, y + 364, ba);
-        nhap(L"Lương cơ bản (đ)", O_LUONG, x + ba + 12, y + 364, ba, L"0");
-        nhap(L"Phụ cấp (đ)", O_PHUCAP, x + 2 * (ba + 12), y + 364, w - 2 * (ba + 12), L"0");
-        nut(L"Tạo tài khoản & hồ sơ nhân viên", NUT_TAOTAIKHOAN, x, y + 452, w, KieuNut::Chinh, Icon::TAI_KHOAN, 44);
-        nhan(L"Mã nhân viên sẽ được cấp tự động (NV0001, NV0002...).", x, y + 508, w);
+        nhap(L"Chức vụ", O_CHUCVU, x, y + 390, ba);
+        nhap(L"Lương cơ bản (đ)", O_LUONG, x + ba + 12, y + 390, ba, L"0");
+        nhap(L"Phụ cấp (đ)", O_PHUCAP, x + 2 * (ba + 12), y + 390, w - 2 * (ba + 12), L"0");
+        nut(L"Tạo tài khoản & hồ sơ nhân viên", NUT_TAOTAIKHOAN, x, y + 472, w, KieuNut::Chinh, Icon::TAI_KHOAN, 44);
+        nhan(L"Mã nhân viên sẽ được cấp tự động (NV0001, NV0002...).", x, y + 526, w);
     } else if (vaiTroTao == 2) {
-        nhap(L"Họ và tên khách hàng", O_TEN, x, y + 220, w);
-        nhap(L"Số điện thoại (10 số, đầu 0)", O_SDT, x, y + 292, nua);
-        chon(L"Giới tính", O_GIOITINH, x + nua + 16, y + 292, w - nua - 16, {L"Nam", L"Nữ", L"Khác"});
-        nhap(L"Email", O_EMAIL, x, y + 364, w);
-        nut(L"Tạo tài khoản & hồ sơ khách hàng", NUT_TAOTAIKHOAN, x, y + 452, w, KieuNut::Chinh, Icon::TAI_KHOAN, 44);
-        nhan(L"Mã khách hàng sẽ được cấp tự động (KH0001, KH0002...).", x, y + 508, w);
+        nhap(L"Họ và tên khách hàng", O_TEN, x, y + 250, w);
+        nhap(L"Số điện thoại (10 số, đầu 0)", O_SDT, x, y + 320, nua);
+        chon(L"Giới tính", O_GIOITINH, x + nua + 16, y + 320, w - nua - 16, {L"Nam", L"Nữ", L"Khác"});
+        nhap(L"Email", O_EMAIL, x, y + 390, w);
+        nut(L"Tạo tài khoản & hồ sơ khách hàng", NUT_TAOTAIKHOAN, x, y + 472, w, KieuNut::Chinh, Icon::TAI_KHOAN, 44);
+        nhan(L"Mã khách hàng sẽ được cấp tự động (KH0001, KH0002...).", x, y + 526, w);
     } else {
-        nut(L"Tạo tài khoản quản lý", NUT_TAOTAIKHOAN, x, y + 240, w, KieuNut::Chinh, Icon::TAI_KHOAN, 44);
-        nhan(L"Tài khoản quản lý không cần tạo hồ sơ nhân viên hay khách hàng.", x, y + 296, w);
+        nut(L"Tạo tài khoản quản lý", NUT_TAOTAIKHOAN, x, y + 266, w, KieuNut::Chinh, Icon::TAI_KHOAN, 44);
+        nhan(L"Tài khoản quản lý không cần tạo hồ sơ nhân viên hay khách hàng.", x, y + 322, w);
     }
 }
 
 void CuaSoNhaHang::trangMatKhau() {
-    int x = BoCuc::X0 + 28, w = 504, y = BoCuc::Y0;
-    themThe({BoCuc::X0, y, BoCuc::X0 + 560, y + 444});
+    int rongCard = min(560, phaiNoiDung() - BoCuc::X0);
+    int xCard = BoCuc::X0 + max(0, (phaiNoiDung() - BoCuc::X0 - rongCard) / 2);
+    int x = xCard + 28, w = rongCard - 56, y = BoCuc::Y0 + 16;
+    themThe({xCard, y, xCard + rongCard, y + 482});
     themDauThe(x, y + 24, w, Icon::MAT_KHAU, L"Bảo vệ tài khoản của bạn", L"Nhập đúng mật khẩu hiện tại để đổi.");
     nhap(L"Mật khẩu hiện tại", O_OLDPASS, x, y + 88, w, L"", true);
-    nhap(L"Mật khẩu mới", O_PASS, x, y + 168, w, L"", true);
-    nhap(L"Nhập lại mật khẩu mới", O_CONFIRM, x, y + 248, w, L"", true);
-    nut(L"Cập nhật mật khẩu", NUT_DOIMATKHAU, x, y + 340, w, KieuNut::Chinh, Icon::LUU, 44);
+    nhap(L"Mật khẩu mới", O_PASS, x, y + 164, w, L"", true);
+    nhap(L"Nhập lại mật khẩu mới", O_CONFIRM, x, y + 240, w, L"", true);
+    danhDau(L"Hiện mật khẩu", NUT_HIEN_MK, x, y + 314, 180, false);
+    nut(L"Cập nhật mật khẩu", NUT_DOIMATKHAU, x, y + 362, w, KieuNut::Chinh, Icon::LUU, 44);
+    nhan(L"Mật khẩu mới có hiệu lực ngay cho lần đăng nhập tiếp theo.", x, y + 422, w);
 }
 
 void CuaSoNhaHang::trangHoSoKhachHang() {
@@ -111,6 +128,29 @@ void CuaSoNhaHang::trangLichSuKhachHang() {
     }
     EnableWindow(o(NUT_HOADON), !hoaDonBaoCao.empty());
     thanhCong(L"Có " + to_wstring(hoaDonBaoCao.size()) + L" hóa đơn thuộc tài khoản của bạn.");
+}
+
+void CuaSoNhaHang::trangLichSuNhanVien() {
+    int x = BoCuc::X0, y = BoCuc::Y0, phai = phaiNoiDung(), day = dayNoiDung();
+    themThe({x, y, phai, day});
+    nut(L"Xem hóa đơn đã chọn", NUT_HOADON, phai - 24 - 230, y + 18, 230, KieuNut::Chinh, Icon::HOA_DON);
+    themDauThe(x + 24, y + 18, phai - x - 48 - 242, Icon::HOA_DON,
+               L"Hóa đơn do bạn lập · " + rong(nhanVienDaChon()),
+               L"Mới nhất ở đầu · Chọn hóa đơn rồi nhấn Xem, hoặc nhấp đúp vào dòng.");
+    bang(BANG_CHINH, x + 12, y + 72, phai - x - 24, day - y - 84,
+         {{L"Mã hóa đơn", 240}, {L"Ngày lập", 130}, {L"Khách hàng", 130}, {L"Bàn", 100}, {L"Thanh toán", 160}});
+    canCot(BANG_CHINH, 4, LVCFMT_RIGHT);
+    hoaDonBaoCao = dichVu.hoaDonCuaNhanVien();
+    reverse(hoaDonBaoCao.begin(), hoaDonBaoCao.end());
+    for (size_t i = 0; i < hoaDonBaoCao.size(); i++) {
+        const HoaDon& h = hoaDonBaoCao[i];
+        wstring kh = h.getMaKhachHang().empty() ? L"Khách lẻ" : rong(h.getMaKhachHang());
+        wstring ban = h.getMaBan().empty() ? L"Mang về" : rong(h.getMaBan());
+        dongBang(BANG_CHINH, {rong(h.getMa()), rong(h.getNgayLap()), kh, ban, tien(h.tongTien())},
+                 static_cast<int>(i));
+    }
+    EnableWindow(o(NUT_HOADON), !hoaDonBaoCao.empty());
+    thanhCong(L"Có " + to_wstring(hoaDonBaoCao.size()) + L" hóa đơn do bạn lập.");
 }
 
 string CuaSoNhaHang::vaiTroDuocChon() const {

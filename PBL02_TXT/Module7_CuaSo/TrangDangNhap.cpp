@@ -7,21 +7,26 @@ void CuaSoNhaHang::trangDangNhap() {
     int nua = rongCuaSo / 2;
     int w = min(440, nua - 128);
     int x = nua + (nua - w) / 2;
-    int caoNoiDung = thietLap ? 422 : 400;
-    int y = max(64, (caoCuaSo - caoNoiDung) / 2);
-    themThe({x - 40, y - 40, x + w + 40, y + caoNoiDung + 40});
+    int caoNoiDung = thietLap ? 446 : 420;
+    int y = max(56, (caoCuaSo - caoNoiDung) / 2);
+    themThe({x - 40, y - 36, x + w + 40, y + caoNoiDung + 36});
     HWND tieuDe = tao(L"STATIC", thietLap ? L"Thiết lập lần đầu" : L"Chào mừng trở lại",
                       SS_LEFT | SS_NOPREFIX, -1, x, y, w, 38);
     SendMessageW(tieuDe, WM_SETFONT, reinterpret_cast<WPARAM>(font.tieuDe), TRUE);
     mauChuNhan[tieuDe] = Mau::CHU;
     nhan(thietLap ? L"Tạo tài khoản quản lý để bắt đầu." : L"Đăng nhập để tiếp tục.", x, y + 44, w);
     nhap(L"Tên đăng nhập", O_USER, x, y + 88, w);
-    nhap(L"Mật khẩu", O_PASS, x, y + 168, w, L"", true);
-    if (thietLap) nhap(L"Nhập lại mật khẩu", O_CONFIRM, x, y + 248, w, L"", true);
-    else nhan(L"Khách mới có thể tự đăng ký tài khoản bên dưới.", x, y + 250, w);
-    int yNut = thietLap ? y + 336 : y + 296;
+    nhap(L"Mật khẩu", O_PASS, x, y + 166, w, L"", true);
+    if (thietLap) {
+        nhap(L"Nhập lại mật khẩu", O_CONFIRM, x, y + 244, w, L"", true);
+        danhDau(L"Hiện mật khẩu", NUT_HIEN_MK, x, y + 318, 180, false);
+    } else {
+        danhDau(L"Hiện mật khẩu", NUT_HIEN_MK, x, y + 240, 180, false);
+        nhan(L"Khách mới có thể tự đăng ký tài khoản bên dưới.", x, y + 276, w);
+    }
+    int yNut = thietLap ? y + 358 : y + 310;
     nut(thietLap ? L"Tạo tài khoản quản lý" : L"Đăng nhập", NUT_DANGNHAP, x, yNut, w, KieuNut::Chinh, 0, 46);
-    if (thietLap) nhan(L"Nhấn Enter hoặc chọn nút để tiếp tục.", x, yNut + 62, w);
+    if (thietLap) nhan(L"Nhấn Enter hoặc chọn nút để tiếp tục.", x, yNut + 58, w);
     else nut(L"Đăng ký khách hàng", NUT_MO_DANGKY, x, yNut + 58, w, KieuNut::Phu, Icon::TAI_KHOAN, 46);
     SetFocus(o(O_USER));
 }
@@ -30,9 +35,9 @@ void CuaSoNhaHang::trangDangKy() {
     int nua = rongCuaSo / 2;
     int w = min(460, nua - 112);
     int x = nua + (nua - w) / 2;
-    int caoNoiDung = 560;
-    int y = max(52, (caoCuaSo - caoNoiDung) / 2);
-    themThe({x - 36, y - 32, x + w + 36, y + caoNoiDung + 28});
+    int caoNoiDung = 592;
+    int y = max(44, (caoCuaSo - caoNoiDung) / 2);
+    themThe({x - 36, y - 28, x + w + 36, y + caoNoiDung + 24});
     HWND tieuDe = tao(L"STATIC", L"Đăng ký khách hàng", SS_LEFT | SS_NOPREFIX, -1, x, y, w, 38);
     SendMessageW(tieuDe, WM_SETFONT, reinterpret_cast<WPARAM>(font.tieuDe), TRUE);
     mauChuNhan[tieuDe] = Mau::CHU;
@@ -46,8 +51,9 @@ void CuaSoNhaHang::trangDangKy() {
     nhap(L"Tên đăng nhập", O_USER, x, y + 308, w);
     nhap(L"Mật khẩu", O_PASS, x, y + 384, nuaO, L"", true);
     nhap(L"Nhập lại mật khẩu", O_CONFIRM, x + nuaO + 16, y + 384, w - nuaO - 16, L"", true);
-    nut(L"Tạo tài khoản khách hàng", NUT_DANGKY, x, y + 468, w, KieuNut::Chinh, 0, 44);
-    nut(L"Quay lại đăng nhập", NUT_VE_DANGNHAP, x, y + 520, w, KieuNut::Phu, 0, 40);
+    danhDau(L"Hiện mật khẩu", NUT_HIEN_MK, x, y + 456, 180, false);
+    nut(L"Tạo tài khoản khách hàng", NUT_DANGKY, x, y + 494, w, KieuNut::Chinh, 0, 44);
+    nut(L"Quay lại đăng nhập", NUT_VE_DANGNHAP, x, y + 546, w, KieuNut::Phu, 0, 40);
     SetFocus(o(O_TEN));
 }
 

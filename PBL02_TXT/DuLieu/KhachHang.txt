@@ -1,4 +1,4 @@
-KH0001|Tô Đông Phước|0905554790|Nam|10|todongphuoc2008@gmail.com|khachhang01
+KH0001|Tô Đông Phước|0905554790|Nam|216|todongphuoc2008@gmail.com|khachhang01
 KH0002|Nguyễn Văn A|0905554798|Nam|3|nguyenvana@gmail.com|khachhang02
 KH0003|Lê Thị Hồng|0935111203|Nữ|120|lethihong03@gmail.com|khachhang03
 KH0004|Trần Minh Đức|0935111204|Nam|250|tranminhduc04@gmail.com|khachhang04

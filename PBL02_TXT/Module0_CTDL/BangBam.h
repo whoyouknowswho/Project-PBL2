@@ -1,139 +1,114 @@
 #ifndef CTDL_BANGBAM_H
 #define CTDL_BANGBAM_H
 
-#include <cstddef>
 #include <string>
-#include <utility>
 #include <vector>
 
 using namespace std;
 
-// Cau truc du lieu Bang Bam (Hash Table) tu cai dat bang Separate Chaining.
-// Do phuc tap trung binh: chen O(1), tim O(1), xoa O(1).
-// Tu dong mo rong (rehash) khi he so tai (load factor) > 0.75.
+// Bảng băm (Hash Table) dùng kỹ thuật nối kết (Separate Chaining) bằng vector.
+// - Mỗi "thùng" (bucket) là một vector chứa các cặp (khoa, giaTri) có cùng chỉ số băm.
+// - Tra cứu, chèn, xóa trung bình O(1).
+// - Tự động nhân đôi số thùng khi bảng đầy quá 75%.
 template <typename K, typename V>
 class BangBam {
-    struct Nut {
+    struct PhanTu {
         K khoa;
         V giaTri;
-        Nut* tiep;
-        Nut(const K& k, const V& v, Nut* t = nullptr) : khoa(k), giaTri(v), tiep(t) {}
     };
 
-    vector<Nut*> thung;
-    size_t soPhanTu = 0;
+    vector<vector<PhanTu>> thung;
+    int soPhanTu = 0;
 
-    static size_t bamKhoa(const string& s) {
-        // Ham bam FNV-1a (64-bit / 32-bit tuy kien truc)
-        size_t h = 2166136261u;
-        for (unsigned char c : s) {
-            h ^= c;
-            h *= 16777619u;
+    // Hàm băm đơn giản cho chuỗi (công thức đa thức cơ số 31)
+    static unsigned long long bamKhoa(const string& s) {
+        unsigned long long h = 0;
+        for (size_t i = 0; i < s.size(); i++) {
+            h = h * 31 + (unsigned char)s[i];
         }
         return h;
     }
 
-    template <typename T>
-    static size_t bamKhoa(const T& x) {
-        return static_cast<size_t>(x) * 2654435761u;
-    }
+    // Mở rộng bảng gấp đôi khi số phần tử vượt 75% số thùng
+    void moRong() {
+        int kichThuocMoi = (int)thung.size() * 2;
+        vector<vector<PhanTu>> thungMoi(kichThuocMoi);
 
-    void moRong(size_t kichThuocMoi) {
-        vector<Nut*> thungMoi(kichThuocMoi, nullptr);
-        for (Nut* nut : thung) {
-            while (nut != nullptr) {
-                Nut* keTiep = nut->tiep;
-                size_t chiSo = bamKhoa(nut->khoa) % kichThuocMoi;
-                nut->tiep = thungMoi[chiSo];
-                thungMoi[chiSo] = nut;
-                nut = keTiep;
+        for (size_t i = 0; i < thung.size(); i++) {
+            for (size_t j = 0; j < thung[i].size(); j++) {
+                PhanTu pt = thung[i][j];
+                int viTri = (int)(bamKhoa(pt.khoa) % kichThuocMoi);
+                thungMoi[viTri].push_back(pt);
             }
         }
-        thung.swap(thungMoi);
+        thung = thungMoi;
     }
 
-    void saoChepTu(const BangBam& khac) {
-        thung.assign(khac.thung.size(), nullptr);
-        soPhanTu = 0;
-        for (Nut* nut : khac.thung) {
-            for (Nut* p = nut; p != nullptr; p = p->tiep) chen(p->khoa, p->giaTri);
-        }
+public:
+    BangBam(int sucChua = 32) {
+        if (sucChua < 8) sucChua = 8;
+        thung.resize(sucChua);
     }
 
-   public:
-    explicit BangBam(size_t sucChuaBanDau = 32) : thung(sucChuaBanDau < 8 ? 8 : sucChuaBanDau, nullptr) {}
-
-    BangBam(const BangBam& khac) { saoChepTu(khac); }
-
-    BangBam& operator=(const BangBam& khac) {
-        if (this != &khac) {
-            xoaHet();
-            saoChepTu(khac);
-        }
-        return *this;
-    }
-
-    ~BangBam() { xoaHet(); }
-
+    // Xóa toàn bộ phần tử trong bảng
     void xoaHet() {
-        for (Nut*& dau : thung) {
-            while (dau != nullptr) {
-                Nut* tam = dau;
-                dau = dau->tiep;
-                delete tam;
-            }
+        for (size_t i = 0; i < thung.size(); i++) {
+            thung[i].clear();
         }
         soPhanTu = 0;
     }
 
+    // Thêm mới hoặc cập nhật giá trị nếu khóa đã tồn tại
     void chen(const K& khoa, const V& giaTri) {
-        if ((soPhanTu + 1) * 4 > thung.size() * 3) moRong(thung.size() * 2);
-        size_t chiSo = bamKhoa(khoa) % thung.size();
-        for (Nut* p = thung[chiSo]; p != nullptr; p = p->tiep) {
-            if (p->khoa == khoa) {
-                p->giaTri = giaTri;
+        if ((soPhanTu + 1) * 4 > (int)thung.size() * 3) {
+            moRong();
+        }
+        int chiSo = (int)(bamKhoa(khoa) % thung.size());
+        for (size_t i = 0; i < thung[chiSo].size(); i++) {
+            if (thung[chiSo][i].khoa == khoa) {
+                thung[chiSo][i].giaTri = giaTri;
                 return;
             }
         }
-        thung[chiSo] = new Nut(khoa, giaTri, thung[chiSo]);
+        thung[chiSo].push_back({khoa, giaTri});
         soPhanTu++;
     }
 
+    // Tìm giá trị theo khóa (trả về con trỏ tới giá trị, hoặc nullptr nếu không thấy)
     V* tim(const K& khoa) {
-        size_t chiSo = bamKhoa(khoa) % thung.size();
-        for (Nut* p = thung[chiSo]; p != nullptr; p = p->tiep) {
-            if (p->khoa == khoa) return &p->giaTri;
+        int chiSo = (int)(bamKhoa(khoa) % thung.size());
+        for (size_t i = 0; i < thung[chiSo].size(); i++) {
+            if (thung[chiSo][i].khoa == khoa) {
+                return &thung[chiSo][i].giaTri;
+            }
         }
         return nullptr;
     }
 
     const V* tim(const K& khoa) const {
-        size_t chiSo = bamKhoa(khoa) % thung.size();
-        for (Nut* p = thung[chiSo]; p != nullptr; p = p->tiep) {
-            if (p->khoa == khoa) return &p->giaTri;
+        int chiSo = (int)(bamKhoa(khoa) % thung.size());
+        for (size_t i = 0; i < thung[chiSo].size(); i++) {
+            if (thung[chiSo][i].khoa == khoa) {
+                return &thung[chiSo][i].giaTri;
+            }
         }
         return nullptr;
     }
 
+    // Xóa phần tử theo khóa
     bool xoa(const K& khoa) {
-        size_t chiSo = bamKhoa(khoa) % thung.size();
-        Nut* truoc = nullptr;
-        Nut* p = thung[chiSo];
-        while (p != nullptr) {
-            if (p->khoa == khoa) {
-                if (truoc == nullptr) thung[chiSo] = p->tiep;
-                else truoc->tiep = p->tiep;
-                delete p;
+        int chiSo = (int)(bamKhoa(khoa) % thung.size());
+        for (size_t i = 0; i < thung[chiSo].size(); i++) {
+            if (thung[chiSo][i].khoa == khoa) {
+                thung[chiSo].erase(thung[chiSo].begin() + i);
                 soPhanTu--;
                 return true;
             }
-            truoc = p;
-            p = p->tiep;
         }
         return false;
     }
 
-    size_t kichThuoc() const { return soPhanTu; }
+    int kichThuoc() const { return soPhanTu; }
     bool rong() const { return soPhanTu == 0; }
 };
 

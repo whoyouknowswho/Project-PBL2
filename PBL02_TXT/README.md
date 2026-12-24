@@ -46,7 +46,7 @@ Dự án tách bạch hoàn toàn **tầng lõi & nghiệp vụ (`Module0`–`Mo
 - **Module1_ConNguoi**: Lớp cha `Nguoi`, `KhachHang` (điểm tích lũy, hạng VIP), `NhanVien` (chức vụ, lương), `PhanCong`.
 - **Module2_ThucDon**: Lớp cha `Mon`, `MonAn` (món ăn kèm, món chay), `NuocUong` (topping kèm, có cồn).
 - **Module3_BanHang**: `Ban`, `HoaDon` và `ChiTietHoaDon` (tạm tính, giảm giá VIP, thành tiền).
-- **Module4_QuanLy**: `QuanLy` (lưu trữ và lập chỉ mục trong bộ nhớ) và `DichVuNhaHang` (`DichVuNhaHang.h/.cpp`, `DatMonDichVu.cpp`) — toàn bộ nghiệp vụ thuần C++, độc lập với UI và Win32.
+- **Module4_QuanLy**: `QuanLy` (lưu trữ và lập chỉ mục trong bộ nhớ) và `DichVuNhaHang` (`DichVuNhaHang.h/.cpp`, `DatMonDichVu.cpp`) — toàn bộ nghiệp vụ thuần C++, độc lập với UI và Win32: giữ tồn kho khả dụng cho đơn chờ, phụ thu size (`S`/`M`/`L`) & tùy chọn đá cho nước uống, lưu đơn tạm/gọi thêm món tại bàn, hàng đợi FIFO xử lý đơn đặt, kiểm soát toàn vẹn khóa ngoại 3NF, phân quyền chặt theo vai trò và đối soát hóa đơn nhân viên.
 - **Module5_LuuTru**: `LuuTruTxt` đọc/ghi 12 tệp dữ liệu `.txt` chuẩn 3NF và lưu tệp ảnh món trong thư mục `DuLieu/`.
 - **Module6_TaiKhoan**: Quản lý đăng nhập, phân quyền và đổi mật khẩu.
-- **Module7_CuaSo**: Tầng giao diện thuần túy Win32/GDI+ (`GiaoDien.h`, `CuaSo.*`, `DieuKhien.cpp`, `ChuDe.*`, `AnhMon.*`, `LuoiMon.*`, các màn hình `Trang*.cpp`), chỉ gọi nghiệp vụ thông qua `DichVuNhaHang`.
+- **Module7_CuaSo**: Tầng giao diện thuần túy Win32/GDI+ (`GiaoDien.h`, `CuaSo.*`, `DieuKhien.cpp`, `ChuDe.*`, `AnhMon.*`, `LuoiMon.*`, `LuoiBan.*` — sơ đồ bàn ăn dạng lưới thẻ trực quan theo 3 trạng thái, `HopThoai.*` — hộp thoại modal riêng kèm xem trước ảnh món, `UngDung.ico`, các màn hình toàn chiều rộng `Trang*.cpp` hỗ trợ tìm kiếm xuyên nhóm, chỉnh nhanh `−`/`+` giỏ hàng và bật/tắt hiện mật khẩu), chỉ gọi nghiệp vụ thông qua `DichVuNhaHang`.

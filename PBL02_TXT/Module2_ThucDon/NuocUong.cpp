@@ -6,10 +6,14 @@ NuocUong::NuocUong(string maMon, string tenMon, double giaMon, int soLuongTon, s
 const string& NuocUong::getToppingKem() const { return toppingKem; }
 bool NuocUong::getCoCon() const { return coCon; }
 string NuocUong::getLoai() const { return "Nuoc uong"; }
+
 string NuocUong::hienThiChiTiet() const {
-    return "Topping: " + toppingKem + ", " + (coCon ? "Co con" : "Khong con");
+    if (coCon) return "Topping: " + toppingKem + ", Co con";
+    return "Topping: " + toppingKem + ", Khong con";
 }
 
 vector<string> NuocUong::cacCotChiTiet() const {
-    return {ma, toppingKem, to_string(coCon ? 1 : 0)};
+    string conChuoi = "0";
+    if (coCon) conChuoi = "1";
+    return {ma, toppingKem, conChuoi};
 }

@@ -1,42 +1,35 @@
 #ifndef CTDL_HANGDOI_H
 #define CTDL_HANGDOI_H
 
-#include <cstddef>
 #include <stdexcept>
-#include <utility>
 
 using namespace std;
 
-// Cau truc du lieu Hang Doi (Queue - FIFO) tu cai dat bang Danh sach lien ket don.
-// Do phuc tap: day Vao (enqueue) O(1), lay Ra (dequeue) O(1), xem Dau O(1).
+// Hàng đợi (Queue - vào trước ra trước FIFO) cài đặt bằng danh sách liên kết đơn.
+// - day() vào cuối hàng: O(1)
+// - lay() ở đầu hàng: O(1)
 template <typename T>
 class HangDoi {
     struct Nut {
         T giaTri;
         Nut* tiep;
-        explicit Nut(const T& v) : giaTri(v), tiep(nullptr) {}
     };
 
-    Nut* nutDau = nullptr;
-    Nut* nutCuoi = nullptr;
-    size_t soPhanTu = 0;
+    Nut* nutDau;
+    Nut* nutCuoi;
+    int soPhanTu;
 
-   public:
-    HangDoi() = default;
-
-    HangDoi(const HangDoi& khac) {
-        for (Nut* p = khac.nutDau; p != nullptr; p = p->tiep) day(p->giaTri);
+public:
+    HangDoi() {
+        nutDau = nullptr;
+        nutCuoi = nullptr;
+        soPhanTu = 0;
     }
 
-    HangDoi& operator=(const HangDoi& khac) {
-        if (this != &khac) {
-            xoaHet();
-            for (Nut* p = khac.nutDau; p != nullptr; p = p->tiep) day(p->giaTri);
-        }
-        return *this;
+    // Hàm hủy: giải phóng toàn bộ bộ nhớ khi hàng đợi kết thúc
+    ~HangDoi() {
+        xoaHet();
     }
-
-    ~HangDoi() { xoaHet(); }
 
     void xoaHet() {
         while (nutDau != nullptr) {
@@ -48,10 +41,12 @@ class HangDoi {
         soPhanTu = 0;
     }
 
+    // Thêm một phần tử vào cuối hàng đợi
     void day(const T& giaTri) {
-        Nut* moi = new Nut(giaTri);
+        Nut* moi = new Nut{giaTri, nullptr};
         if (nutCuoi == nullptr) {
-            nutDau = nutCuoi = moi;
+            nutDau = moi;
+            nutCuoi = moi;
         } else {
             nutCuoi->tiep = moi;
             nutCuoi = moi;
@@ -59,24 +54,32 @@ class HangDoi {
         soPhanTu++;
     }
 
+    // Lấy và xóa phần tử ở đầu hàng đợi
     T lay() {
-        if (nutDau == nullptr) throw out_of_range("Hang doi dang rong.");
+        if (nutDau == nullptr) {
+            throw out_of_range("Hang doi dang rong.");
+        }
         Nut* tam = nutDau;
-        T ketQua = move(tam->giaTri);
+        T ketQua = tam->giaTri;
         nutDau = nutDau->tiep;
-        if (nutDau == nullptr) nutCuoi = nullptr;
+        if (nutDau == nullptr) {
+            nutCuoi = nullptr;
+        }
         delete tam;
         soPhanTu--;
         return ketQua;
     }
 
+    // Xem phần tử đầu hàng (không xóa)
     const T& dau() const {
-        if (nutDau == nullptr) throw out_of_range("Hang doi dang rong.");
+        if (nutDau == nullptr) {
+            throw out_of_range("Hang doi dang rong.");
+        }
         return nutDau->giaTri;
     }
 
     bool rong() const { return soPhanTu == 0; }
-    size_t kichThuoc() const { return soPhanTu; }
+    int kichThuoc() const { return soPhanTu; }
 };
 
 #endif

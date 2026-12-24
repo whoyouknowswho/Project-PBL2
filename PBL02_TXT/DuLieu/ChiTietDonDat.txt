@@ -1,0 +1,44 @@
+DM1|1|MA0026|Bánh bèo chén||0|1|30000
+DM1|2|MA0025|Bánh canh cua||0|1|50000
+DM1|3|MA0022|Bánh mì ốp la||0|1|20000
+DM1|4|MA0019|Cơm bò lúc lắc||0|1|65000
+DM1|5|NU0017|Trà sữa khoai môn (Size M, Có đá)|M|1|1|35000
+DM1|6|NU0018|Hồng trà sữa (Size M, Có đá)|M|1|1|30000
+DM1|7|NU0019|Trà xanh nhài (Size M, Có đá)|M|1|1|20000
+DM1|8|NU0020|Trà ô long (Size M, Có đá)|M|1|1|25000
+DM1|9|NU0020|Trà ô long (Size L, Có đá)|L|1|2|30000
+DM1|10|MA0016|Cơm chiên dương châu||0|3|40000
+DM2|1|MA0003|Phở bò tái||0|4|45000
+DM2|2|MA0004|Phở gà||0|4|40000
+DM2|3|MA0005|Bún bò Huế||0|2|45000
+DM2|4|MA0006|Bún chả Hà Nội||0|1|45000
+DM2|5|MA0007|Bún riêu cua||0|1|40000
+DM2|6|MA0008|Bún thịt nướng||0|1|40000
+DM2|7|MA0010|Hủ tiếu Nam Vang||0|1|45000
+DM3|1|MA0004|Phở gà||0|1|40000
+DM3|2|MA0003|Phở bò tái||0|1|45000
+DM3|3|MA0006|Bún chả Hà Nội||0|1|45000
+DM4|1|MA0004|Phở gà||0|1|40000
+DM5|1|MA0003|Phở bò tái||0|1|45000
+DM5|2|MA0004|Phở gà||0|1|40000
+DM5|3|MA0006|Bún chả Hà Nội||0|1|45000
+DM5|4|MA0009|Bún mắm nêm||0|1|40000
+DM5|5|MA0010|Hủ tiếu Nam Vang||0|1|45000
+DM6|1|MA0003|Phở bò tái||0|1|45000
+DM7|1|MA0004|Phở gà||0|1|40000
+DM7|2|MA0003|Phở bò tái||0|1|45000
+DM7|3|MA0005|Bún bò Huế||0|1|45000
+DM7|4|MA0006|Bún chả Hà Nội||0|1|45000
+DM8|1|MA0003|Phở bò tái||0|1|45000
+DM9|1|MA0003|Phở bò tái||0|1|45000
+DM9|2|MA0006|Bún chả Hà Nội||0|1|45000
+DM9|3|MA0005|Bún bò Huế||0|1|45000
+DM10|1|MA0004|Phở gà||0|1|40000
+DM10|2|NU0001|Cà phê đen đá (Size S, Có đá)|S|1|1|15000
+DM10|3|NU0004|Cà phê muối (Size S, Có đá)|S|1|1|27000
+DM10|4|NU0005|Cà phê cốt dừa (Size S, Có đá)|S|1|1|30000
+DM10|5|NU0008|Latte (Size S, Có đá)|S|1|1|37000
+DM10|6|NU0011|Trà đào cam sả (Size S, Có đá)|S|1|1|30000
+DM10|7|NU0016|Trà sữa matcha (Size M, Có đá)|M|1|1|35000
+DM11|1|NU0002|Cà phê sữa đá (Size M, Có đá)|M|1|1|25000
+DM11|2|NU0001|Cà phê đen đá (Size M, Có đá)|M|1|1|20000

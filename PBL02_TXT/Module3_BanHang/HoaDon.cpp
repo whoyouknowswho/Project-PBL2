@@ -9,10 +9,13 @@ const string& HoaDon::getNgayLap() const { return ngayLap; }
 const string& HoaDon::getMaKhachHang() const { return maKhachHang; }
 const vector<ChiTietHoaDon>& HoaDon::getGioHang() const { return gioHang; }
 
+// Thêm món vào hóa đơn (nếu trùng mã, tên và đơn giá thì cộng dồn số lượng)
 void HoaDon::themMon(const ChiTietHoaDon& moi) {
-    for (ChiTietHoaDon& ct : gioHang) {
-        if (ct.maMon == moi.maMon && ct.tenMon == moi.tenMon) {
-            ct.soLuong += moi.soLuong;
+    for (int i = 0; i < (int)gioHang.size(); i++) {
+        if (gioHang[i].maMon == moi.maMon &&
+            gioHang[i].tenMon == moi.tenMon &&
+            gioHang[i].donGia == moi.donGia) {
+            gioHang[i].soLuong += moi.soLuong;
             return;
         }
     }
@@ -20,12 +23,18 @@ void HoaDon::themMon(const ChiTietHoaDon& moi) {
 }
 
 void HoaDon::setGiamGia(double phanTram) {
-    phanTramGiam = (phanTram >= 0 && phanTram <= 100) ? phanTram : 0;
+    if (phanTram >= 0 && phanTram <= 100) {
+        phanTramGiam = phanTram;
+    } else {
+        phanTramGiam = 0;
+    }
 }
 
 double HoaDon::tamTinh() const {
     double tong = 0;
-    for (const ChiTietHoaDon& ct : gioHang) tong += ct.thanhTien();
+    for (int i = 0; i < (int)gioHang.size(); i++) {
+        tong += gioHang[i].thanhTien();
+    }
     return tong;
 }
 
@@ -38,7 +47,7 @@ vector<string> HoaDon::cacCot() const {
 
 vector<vector<string>> HoaDon::cacDongChiTiet() const {
     vector<vector<string>> kq;
-    for (size_t i = 0; i < gioHang.size(); ++i) {
+    for (int i = 0; i < (int)gioHang.size(); i++) {
         const ChiTietHoaDon& ct = gioHang[i];
         kq.push_back({maHoaDon, to_string(i + 1), ct.maMon, ct.tenMon,
                       to_string(ct.soLuong), LuuTru::dinhDangSo(ct.donGia)});
@@ -47,8 +56,12 @@ vector<vector<string>> HoaDon::cacDongChiTiet() const {
 }
 
 HoaDon HoaDon::tuCacCot(const vector<string>& c) {
-    if (c.size() < 5) return HoaDon();
-    HoaDon hd(c[0], c[1], c[2], c[3], c.size() >= 6 ? c[5] : "");
-    if (!c[4].empty()) hd.setGiamGia(LuuTru::docSoThuc(c[4]));
+    if ((int)c.size() < 5) return HoaDon();
+    string ban = "";
+    if ((int)c.size() >= 6) ban = c[5];
+    HoaDon hd(c[0], c[1], c[2], c[3], ban);
+    if (!c[4].empty()) {
+        hd.setGiamGia(LuuTru::docSoThuc(c[4]));
+    }
     return hd;
 }

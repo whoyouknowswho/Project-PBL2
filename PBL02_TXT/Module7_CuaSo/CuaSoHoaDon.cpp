@@ -9,7 +9,7 @@ namespace {
 // Moi cua so giu ban sao hoa don va bang mon cua rieng no.
 struct CuaSoHoaDon {
     HoaDon hoaDon;
-    wstring khachHang, nhanVien;
+    wstring khachHang, nhanVien, banAn;
     const BoFont* font = nullptr;
     HWND bangMon = nullptr, nutDong = nullptr;
     int rong = 900, cao = 700;
@@ -112,11 +112,15 @@ void veHoaDon(HDC dich, CuaSoHoaDon& cs) {
     // Luoi thong tin.
     RECT hop = {48, 112, w - 48, 180};
     veHinhBoGoc(dc, hop, 12, Mau::O_CHI_DOC, Mau::VIEN);
-    int o4 = (hop.right - hop.left - 32) / 4;
-    veO(dc, f, L"MÃ HÓA ĐƠN", rong(cs.hoaDon.getMa()), {hop.left + 16, hop.top + 12, hop.left + 16 + o4 - 8, hop.bottom - 10});
-    veO(dc, f, L"NGÀY LẬP", rong(cs.hoaDon.getNgayLap()), {hop.left + 16 + o4, hop.top + 12, hop.left + 16 + 2 * o4 - 8, hop.bottom - 10});
-    veO(dc, f, L"KHÁCH HÀNG", cs.khachHang, {hop.left + 16 + 2 * o4, hop.top + 12, hop.left + 16 + 3 * o4 - 8, hop.bottom - 10});
-    veO(dc, f, L"NHÂN VIÊN", cs.nhanVien, {hop.left + 16 + 3 * o4, hop.top + 12, hop.right - 16, hop.bottom - 10});
+    int rongHop = hop.right - hop.left - 32;
+    int wMa = rongHop * 28 / 100;
+    int wCon = (rongHop - wMa) / 4;
+    int x0 = hop.left + 16;
+    veO(dc, f, L"MÃ HÓA ĐƠN", rong(cs.hoaDon.getMa()), {x0, hop.top + 12, x0 + wMa - 8, hop.bottom - 10});
+    veO(dc, f, L"NGÀY LẬP", rong(cs.hoaDon.getNgayLap()), {x0 + wMa, hop.top + 12, x0 + wMa + wCon - 8, hop.bottom - 10});
+    veO(dc, f, L"BÀN / HÌNH THỨC", cs.banAn, {x0 + wMa + wCon, hop.top + 12, x0 + wMa + 2 * wCon - 8, hop.bottom - 10});
+    veO(dc, f, L"KHÁCH HÀNG", cs.khachHang, {x0 + wMa + 2 * wCon, hop.top + 12, x0 + wMa + 3 * wCon - 8, hop.bottom - 10});
+    veO(dc, f, L"NHÂN VIÊN", cs.nhanVien, {x0 + wMa + 3 * wCon, hop.top + 12, hop.right - 16, hop.bottom - 10});
     veChu(dc, L"CHI TIẾT ĐƠN HÀNG", {48, 196, 400, 220}, f.nhoDam, Mau::CHU_MO);
 
     // Tong ket.
@@ -211,11 +215,15 @@ void xemHoaDon(HWND chu, const HoaDon& hoaDon, const BoFont& font) {
     cs.font = &font;
     cs.khachHang = hoaDon.getMaKhachHang().empty() ? L"Khách lẻ" : rong(hoaDon.getMaKhachHang());
     cs.nhanVien = hoaDon.getMaNhanVien().empty() ? L"—" : rong(hoaDon.getMaNhanVien());
+    cs.banAn = hoaDon.getMaBan().empty() ? L"Mang về" : rong(hoaDon.getMaBan());
     WNDCLASSW lop = {};
     lop.lpfnWndProc = thuTucHoaDon;
     lop.hInstance = GetModuleHandleW(nullptr);
     lop.lpszClassName = L"NhaHangHoaDonMoi";
     lop.hCursor = LoadCursor(nullptr, IDC_ARROW);
+    HICON iconLon = static_cast<HICON>(LoadImageW(lop.hInstance, MAKEINTRESOURCEW(1), IMAGE_ICON, 32, 32, LR_DEFAULTCOLOR | LR_SHARED));
+    HICON iconNho = static_cast<HICON>(LoadImageW(lop.hInstance, MAKEINTRESOURCEW(1), IMAGE_ICON, 16, 16, LR_DEFAULTCOLOR | LR_SHARED));
+    lop.hIcon = iconLon ? iconLon : LoadIcon(nullptr, IDI_APPLICATION);
     if (!RegisterClassW(&lop) && GetLastError() != ERROR_CLASS_ALREADY_EXISTS)
         throw runtime_error("Không đăng ký được cửa sổ hóa đơn.");
     RECT r;
@@ -234,6 +242,8 @@ void xemHoaDon(HWND chu, const HoaDon& hoaDon, const BoFont& font) {
                              WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME | WS_CLIPCHILDREN,
                              x, y, w, cao, chu, nullptr, lop.hInstance, &cs);
     if (!h) throw runtime_error("Không mở được cửa sổ hóa đơn.");
+    if (iconLon) SendMessageW(h, WM_SETICON, ICON_BIG, reinterpret_cast<LPARAM>(iconLon));
+    if (iconNho) SendMessageW(h, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(iconNho));
     EnableWindow(chu, FALSE);
     ShowWindow(h, SW_SHOW);
     SetFocus(cs.nutDong);
