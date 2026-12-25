@@ -12,10 +12,8 @@ void CuaSoNhaHang::trangBanAn() {
     themThe({x, y, phai, day});
     if (quanLy) {
         nut(L"Thêm bàn", NUT_THEM_BAN, phai - 24 - 134, y + 20, 134, KieuNut::Chinh, Icon::THEM);
-        nhap(L"", O_SOGHE, phai - 24 - 134 - 12 - 110, y - 4, 110, L"4");
-        datGoiY(O_SOGHE, L"Số ghế (1–30)");
-        themDauThe(x + 24, y + 20, rongThe - 48 - 270, Icon::NHA_HANG, L"Danh sách bàn ăn",
-                   L"Sắp xếp theo số ghế tăng dần · Nhập số ghế rồi nhấn Thêm bàn.");
+        themDauThe(x + 24, y + 20, rongThe - 48 - 146, Icon::NHA_HANG, L"Danh sách bàn ăn",
+                   L"Sắp xếp theo số ghế tăng dần · Nhấn Thêm bàn để tạo bàn mới.");
     } else {
         nut(L"Trả bàn", NUT_TRA_BAN, phai - 24 - 124, y + 20, 124, KieuNut::Chinh, Icon::LAM_MOI);
         nut(L"Mở bàn", NUT_MO_BAN, phai - 24 - 124 - 12 - 124, y + 20, 124, KieuNut::Phu, Icon::NHA_HANG);
@@ -63,11 +61,11 @@ void CuaSoNhaHang::chonBanAn() {
 
 void CuaSoNhaHang::xuLyBanAn(int id) {
     if (id == NUT_THEM_BAN) {
-        int soGhe = (int)soNhap(O_SOGHE, "Số ghế", true);
-        string maMoi = dichVu.themBan(soGhe);
-        napBanAn();
-        thanhCong(L"Đã thêm bàn mới " + rong(maMoi) + L" (" + to_wstring(soGhe) +
-                  L" ghế) và sắp xếp theo số ghế tăng dần.");
+        KetQuaHopThoai kq = moHopThoaiThemBan(cuaSo, dichVu, font);
+        if (kq.daThayDoi) {
+            napBanAn();
+            if (!kq.thongBao.empty()) thanhCong(kq.thongBao);
+        }
         return;
     }
 

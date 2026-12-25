@@ -16,7 +16,7 @@ using namespace std;
 enum Trang { TRANG_CHU = 100, KHACH_HANG, NHAN_VIEN, BAN_AN, THUC_DON, BAN_HANG, BAO_CAO,
              TAI_KHOAN, MAT_KHAU, DANG_XUAT, HO_SO_CUA_TOI, HOA_DON_CUA_TOI, HOA_DON_NHAN_VIEN, DAT_MON, DON_DAT };
 enum DieuKhien {
-    TIM_KIEM = 200, LOC_LOAI, SAP_XEP, CON_HANG, LOC_BAO_CAO, LOC_DEN_NGAY,
+    TIM_KIEM = 200, LOC_LOAI, SAP_XEP, CON_HANG, LOC_BAO_CAO, LOC_DEN_NGAY, LOC_NAM_DOANHTHU,
     BANG_CHINH = 210, BANG_GIO, BANG_TON,
     DANH_SACH_MON = 214,
     DANH_SACH_THUCDON,
@@ -92,6 +92,11 @@ class CuaSoNhaHang {
     vector<HoaDon> hoaDonBaoCao;
     vector<DonDatMon> donDatHienThi;
     BaoCaoKinhDoanh baoCaoHienTai;
+    DoanhThuNam doanhThuNam;
+    int namDoanhThu = 0;
+    int cotBieuDoRe = -1;
+    RECT vungBieuDo = {};
+    RECT khungCotBieuDo[12] = {};
     string phamViBaoCao, denNgayBaoCao;
     vector<string> dsMaBanChon;
 
@@ -222,6 +227,9 @@ class CuaSoNhaHang {
     void trangChu();
     void trangChuKhachHang();
     void veThongKeTongQuan(HDC dc);
+    void napBieuDoDoanhThu();
+    void veBieuDoDoanhThu(HDC dc);
+    void capNhatReBieuDo(POINT pt);
 
 public:
     explicit CuaSoNhaHang(DichVuNhaHang& dichVuNhaHang);

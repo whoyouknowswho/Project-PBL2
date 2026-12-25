@@ -47,6 +47,14 @@ struct BaoCaoKinhDoanh {
     vector<HoaDon> hoaDon;
 };
 
+// Ket qua thong ke doanh thu 12 thang trong mot nam (dung cho bieu do cot)
+struct DoanhThuNam {
+    vector<double> cacThang = vector<double>(12, 0.0);
+    vector<int> cacNam;
+    double tongTien = 0;
+    int soHoaDon = 0;
+};
+
 // Don dat mon do khach hang gui len (trang thai: CHO / XONG / HUY)
 struct DonDatMon {
     HoaDon duTinh;
@@ -166,6 +174,7 @@ public:
     // ---- 8. Bao cao & thong ke doanh thu ----
     BaoCaoKinhDoanh baoCao(const string& phamVi) const;
     BaoCaoKinhDoanh baoCaoTheoKhoang(const string& tuNgay, const string& denNgay) const;
+    DoanhThuNam doanhThuTheoNam(int nam) const;
 };
 
 #endif

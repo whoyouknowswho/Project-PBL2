@@ -1,5 +1,10 @@
 #include "CuaSo.h"
+#include <objidl.h>
+#include <gdiplus.h>
 #include <algorithm>
+#include <cmath>
+#include <iomanip>
+#include <sstream>
 
 using namespace std;
 
@@ -7,6 +12,58 @@ namespace {
 const int CAO_CHAO = 96, CAO_SO_LIEU = 112;
 
 int yNoiDung(bool khach) { return BoCuc::Y0 + (khach ? CAO_CHAO + 16 : 0) + CAO_SO_LIEU + 16 + 44 + 20; }
+
+struct TrucBieuDo {
+    double tran = 1, donVi = 1;
+    wstring tenDonVi;
+};
+
+TrucBieuDo tinhTrucBieuDo(double lonNhat) {
+    TrucBieuDo k;
+    if (lonNhat <= 0) lonNhat = 1000000;
+    double bac = pow(10.0, floor(log10(lonNhat / 4.0)));
+    k.tran = ceil(lonNhat / 4.0 / bac) * bac * 4.0;
+    if (k.tran >= 1000000000.0) { k.donVi = 1000000000.0; k.tenDonVi = L"tỷ đồng"; }
+    else if (k.tran >= 1000000.0) { k.donVi = 1000000.0; k.tenDonVi = L"triệu đồng"; }
+    else if (k.tran >= 1000.0) { k.donVi = 1000.0; k.tenDonVi = L"nghìn đồng"; }
+    else { k.donVi = 1.0; k.tenDonVi = L"đồng"; }
+    return k;
+}
+
+wstring nhanTruc(double giaTri) {
+    wostringstream s;
+    double lamTron = round(giaTri);
+    if (fabs(giaTri - lamTron) < 0.0001) s << fixed << setprecision(0) << lamTron;
+    else s << fixed << setprecision(1) << giaTri;
+    return s.str();
+}
+
+Gdiplus::Color mauGdi(COLORREF c, BYTE alpha = 255) {
+    return Gdiplus::Color(alpha, GetRValue(c), GetGValue(c), GetBValue(c));
+}
+
+void veCotBoGocTren(HDC dc, RECT r, int banKinh, COLORREF mau) {
+    if (r.right <= r.left || r.bottom <= r.top) return;
+    float x = static_cast<float>(r.left), y = static_cast<float>(r.top);
+    float w = static_cast<float>(r.right - r.left), h = static_cast<float>(r.bottom - r.top);
+    float bk = min(static_cast<float>(banKinh), min(w / 2.0f, h));
+    Gdiplus::Graphics g(dc);
+    g.SetSmoothingMode(Gdiplus::SmoothingModeAntiAlias);
+    g.SetPixelOffsetMode(Gdiplus::PixelOffsetModeHalf);
+    Gdiplus::GraphicsPath duong;
+    if (bk > 0.5f) {
+        float d = bk * 2.0f;
+        duong.AddArc(x, y, d, d, 180.0f, 90.0f);
+        duong.AddArc(x + w - d, y, d, d, 270.0f, 90.0f);
+        duong.AddLine(x + w, y + bk, x + w, y + h);
+        duong.AddLine(x + w, y + h, x, y + h);
+        duong.CloseFigure();
+    } else {
+        duong.AddRectangle(Gdiplus::RectF(x, y, w, h));
+    }
+    Gdiplus::SolidBrush co(mauGdi(mau));
+    g.FillPath(&co, &duong);
+}
 }
 
 void CuaSoNhaHang::trangChu() {
@@ -14,13 +71,34 @@ void CuaSoNhaHang::trangChu() {
     int x = BoCuc::X0, phai = phaiNoiDung(), day = dayNoiDung();
     int yNut = BoCuc::Y0 + (khach ? CAO_CHAO + 16 : 0) + CAO_SO_LIEU + 16;
     int y = yNoiDung(khach);
+    cotBieuDoRe = -1;
+    vungBieuDo = {};
+    for (int i = 0; i < 12; i++) khungCotBieuDo[i] = {};
+
     if (khach) { trangChuKhachHang(); return; }
     if (dichVu.laQuanLy()) {
         nut(L"Quản lý thực đơn", THUC_DON, x, yNut, 210, KieuNut::Chinh, Icon::THUC_DON, 44);
         nut(L"Xem báo cáo", BAO_CAO, x + 222, yNut, 180, KieuNut::Phu, Icon::BAO_CAO, 44);
-    } else {
-        nut(L"Tạo đơn bán hàng", BAN_HANG, x, yNut, 210, KieuNut::Chinh, Icon::THEM, 44);
+
+        themThe({x, y, phai, day});
+        themDauThe(x + 24, y + 18, phai - x - 210, Icon::BIEU_DO, L"Biểu đồ cột doanh thu theo tháng",
+                   L"Rê chuột vào từng cột để xem doanh thu chi tiết của tháng");
+        if (namDoanhThu < 1900 || namDoanhThu > 9999) namDoanhThu = stoi(homNay().substr(6, 4));
+        doanhThuNam = dichVu.doanhThuTheoNam(namDoanhThu);
+        vector<wstring> dsNam;
+        int chonNam = 0;
+        for (size_t i = 0; i < doanhThuNam.cacNam.size(); i++) {
+            dsNam.push_back(to_wstring(doanhThuNam.cacNam[i]));
+            if (doanhThuNam.cacNam[i] == namDoanhThu) chonNam = static_cast<int>(i);
+        }
+        chon(L"Năm doanh thu", LOC_NAM_DOANHTHU, phai - 156, y + 10, 132, dsNam);
+        chonMuc(LOC_NAM_DOANHTHU, chonNam);
+        vungBieuDo = {x + 16, y + 80, phai - 16, day - 12};
+        thanhCong(L"Biểu đồ cột doanh thu 12 tháng · Chọn năm để xem lại · Rê chuột lên cột để xem số tiền.");
+        return;
     }
+
+    nut(L"Tạo đơn bán hàng", BAN_HANG, x, yNut, 210, KieuNut::Chinh, Icon::THEM, 44);
     themThe({x, y, phai, day});
     themDauThe(x + 24, y + 18, phai - x - 48, Icon::CANH_BAO, L"Tồn kho thấp", L"Cần kiểm tra và nhập thêm");
     bang(BANG_CHINH, x + 12, y + 72, phai - x - 24, day - y - 84,
@@ -32,6 +110,120 @@ void CuaSoNhaHang::trangChu() {
             dongBang(BANG_CHINH, {rong(mon.getMa()), rong(mon.getTen()), mon.getLoai() == "Mon an" ? L"Món ăn" : L"Nước uống",
                                   so(mon.getTonKho()), mon.getTonKho() == 0 ? L"Hết hàng" : L"Sắp hết"},
                      static_cast<int>(i));
+    }
+}
+
+void CuaSoNhaHang::napBieuDoDoanhThu() {
+    if (!dichVu.laQuanLy() || !o(LOC_NAM_DOANHTHU)) return;
+    int namMoi = namDoanhThu;
+    try { namMoi = stoi(duLieu(LOC_NAM_DOANHTHU)); } catch (...) {}
+    namDoanhThu = namMoi;
+    doanhThuNam = dichVu.doanhThuTheoNam(namDoanhThu);
+    cotBieuDoRe = -1;
+    InvalidateRect(cuaSo, &vungBieuDo, FALSE);
+}
+
+void CuaSoNhaHang::capNhatReBieuDo(POINT pt) {
+    int moi = -1;
+    if (PtInRect(&vungBieuDo, pt)) {
+        for (int i = 0; i < 12; i++) {
+            if (PtInRect(&khungCotBieuDo[i], pt)) { moi = i; break; }
+        }
+    }
+    if (moi != cotBieuDoRe) {
+        cotBieuDoRe = moi;
+        InvalidateRect(cuaSo, &vungBieuDo, FALSE);
+    }
+}
+
+void CuaSoNhaHang::veBieuDoDoanhThu(HDC dc) {
+    if (vungBieuDo.right <= vungBieuDo.left + 120 || vungBieuDo.bottom <= vungBieuDo.top + 100) return;
+
+    double lonNhat = 0;
+    for (double v : doanhThuNam.cacThang) lonNhat = max(lonNhat, v);
+    TrucBieuDo truc = tinhTrucBieuDo(lonNhat);
+
+    // Dong tom tat tong doanh thu, so hoa don va don vi truc tung
+    wstring tomTat = L"Năm " + to_wstring(namDoanhThu) + L"  ·  Tổng doanh thu: " + tien(doanhThuNam.tongTien) +
+                     L"  ·  " + to_wstring(doanhThuNam.soHoaDon) + L" hóa đơn  ·  Đơn vị: " + truc.tenDonVi;
+    veChu(dc, tomTat, {vungBieuDo.left + 8, vungBieuDo.top + 2, vungBieuDo.right - 8, vungBieuDo.top + 24},
+          font.nhoDam, Mau::CHINH);
+
+    int xTrai = vungBieuDo.left + 64;
+    int xPhai = vungBieuDo.right - 16;
+    int yTren = vungBieuDo.top + 42;
+    int yDay = vungBieuDo.bottom - 34;
+    int cao = max(40, yDay - yTren);
+    int rong = max(120, xPhai - xTrai);
+
+    // Luoi ngang va moc gia tri truc tung (4 khoang)
+    for (int i = 0; i <= 4; i++) {
+        int y = yDay - cao * i / 4;
+        veDuong(dc, xTrai, y, xPhai, y, i == 0 ? Mau::VIEN_O : Mau::VIEN, 1.0f);
+        double moc = truc.tran * i / 4.0 / truc.donVi;
+        veChu(dc, nhanTruc(moc), {vungBieuDo.left, y - 10, xTrai - 10, y + 10}, font.nho, Mau::CHU_MO, DT_RIGHT);
+    }
+
+    // 12 cot thang T1..T12
+    int rongO = rong / 12;
+    int rongCot = min(44, max(16, rongO * 56 / 100));
+
+    for (int i = 0; i < 12; i++) {
+        int oTrai = xTrai + rong * i / 12;
+        int oPhai = xTrai + rong * (i + 1) / 12;
+        int giua = (oTrai + oPhai) / 2;
+        khungCotBieuDo[i] = {oTrai, yTren - 8, oPhai, yDay + 28};
+
+        bool dangRe = (i == cotBieuDoRe);
+        if (dangRe) {
+            phuMo(dc, {oTrai + 3, yTren - 4, oPhai - 3, yDay}, 8, Mau::CHINH_NHAT, 255);
+        }
+
+        double gt = doanhThuNam.cacThang[i];
+        int xCotTrai = giua - rongCot / 2;
+        int xCotPhai = xCotTrai + rongCot;
+        if (gt > 0) {
+            int caoCot = max(4, static_cast<int>(round((gt / truc.tran) * cao)));
+            int yDinh = max(yTren, yDay - caoCot);
+            veCotBoGocTren(dc, {xCotTrai, yDinh, xCotPhai, yDay}, 6, dangRe ? Mau::CHINH_RE : Mau::CHINH);
+            if (!dangRe) {
+                wstring nhanGia = nhanTruc(gt / truc.donVi);
+                veChu(dc, nhanGia, {oTrai - 4, yDinh - 20, oPhai + 4, yDinh - 2}, font.nho, Mau::CHU_MO, DT_CENTER);
+            }
+        } else {
+            veHinhBoGoc(dc, {xCotTrai, yDay - 3, xCotPhai, yDay}, 1, dangRe ? Mau::PHU_NHAN : Mau::VIEN);
+        }
+
+        wstring nhanThang = L"T" + to_wstring(i + 1);
+        veChu(dc, nhanThang, {oTrai, yDay + 6, oPhai, yDay + 26},
+              dangRe ? font.nhoDam : font.nho, dangRe ? Mau::CHINH : Mau::CHU_MO, DT_CENTER);
+    }
+
+    if (doanhThuNam.soHoaDon == 0) {
+        veChu(dc, L"Chưa có hóa đơn thanh toán trong năm " + to_wstring(namDoanhThu),
+              {xTrai, yTren + cao / 2 - 12, xPhai, yTren + cao / 2 + 12}, font.thuong, Mau::CHU_MO, DT_CENTER);
+    }
+
+    // Hop chu thich (tooltip) khi re chuot vao cot
+    if (cotBieuDoRe >= 0 && cotBieuDoRe < 12) {
+        int i = cotBieuDoRe;
+        double gt = doanhThuNam.cacThang[i];
+        wstring dong1 = L"Tháng " + to_wstring(i + 1) + L"/" + to_wstring(namDoanhThu);
+        wstring dong2 = tien(gt);
+        int wHop = max(124, max(static_cast<int>(doChu(dc, dong1, font.nho).cx),
+                                static_cast<int>(doChu(dc, dong2, font.nhoDam).cx)) + 26);
+        int hHop = 48;
+        int giua = (khungCotBieuDo[i].left + khungCotBieuDo[i].right) / 2;
+        int caoCot = gt > 0 ? max(4, static_cast<int>(round((gt / truc.tran) * cao))) : 4;
+        int yDinh = max(yTren, yDay - caoCot);
+
+        int xHop = max(static_cast<int>(vungBieuDo.left) + 8,
+                       min(static_cast<int>(vungBieuDo.right) - 8 - wHop, giua - wHop / 2));
+        int yHop = max(static_cast<int>(vungBieuDo.top) + 26, yDinh - hHop - 10);
+        RECT hop = {xHop, yHop, xHop + wHop, yHop + hHop};
+        veHinhBoGoc(dc, hop, 8, Mau::NEN_TOI);
+        veChu(dc, dong1, {hop.left + 10, hop.top + 5, hop.right - 10, hop.top + 23}, font.nho, Mau::CHU_TREN_TOI_MO, DT_CENTER);
+        veChu(dc, dong2, {hop.left + 10, hop.top + 23, hop.right - 10, hop.bottom - 5}, font.nhoDam, RGB(255, 255, 255), DT_CENTER);
     }
 }
 

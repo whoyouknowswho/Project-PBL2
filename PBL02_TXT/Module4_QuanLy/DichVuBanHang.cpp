@@ -3,6 +3,7 @@
 #include "../Module0_CTDL/HangDoiUuTien.h"
 
 #include <algorithm>
+#include <cmath>
 #include <ctime>
 #include <iomanip>
 #include <map>
@@ -403,4 +404,32 @@ BaoCaoKinhDoanh DichVuNhaHang::baoCaoTheoKhoang(const string& tuNgayRaw, const s
         }
     }
     return tongHopBaoCao(dsLoc, duLieu.dsMon, duLieu.chiMucMon);
+}
+
+DoanhThuNam DichVuNhaHang::doanhThuTheoNam(int nam) const {
+    yeuCauQuanLy();
+    if (nam < 1900 || nam > 9999) throw runtime_error("Năm báo cáo không hợp lệ.");
+
+    DoanhThuNam kq;
+    kq.cacNam.push_back(nam);
+
+    for (int i = 0; i < (int)duLieu.dsHoaDon.size(); i++) {
+        const HoaDon& hd = duLieu.dsHoaDon[i];
+        const string& ngay = hd.getNgayLap();
+        double tien = hd.tongTien();
+        if (!ngayHopLe(ngay) || !isfinite(tien) || tien < 0) continue;
+
+        int thang = stoi(ngay.substr(3, 2));
+        int namDon = stoi(ngay.substr(6, 4));
+        kq.cacNam.push_back(namDon);
+        if (namDon == nam && thang >= 1 && thang <= 12) {
+            kq.cacThang[thang - 1] += tien;
+            kq.tongTien += tien;
+            kq.soHoaDon++;
+        }
+    }
+
+    sort(kq.cacNam.begin(), kq.cacNam.end(), greater<int>());
+    kq.cacNam.erase(unique(kq.cacNam.begin(), kq.cacNam.end()), kq.cacNam.end());
+    return kq;
 }

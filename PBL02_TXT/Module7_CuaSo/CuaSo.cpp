@@ -235,6 +235,7 @@ void CuaSoNhaHang::veTrang(HDC dc) {
         case BAO_CAO: veThongKeBaoCao(dc); break;
         case TRANG_CHU:
             veThongKeTongQuan(dc);
+            if (dichVu.laQuanLy()) veBieuDoDoanhThu(dc);
             break;
         default: break;
     }
@@ -293,6 +294,7 @@ void CuaSoNhaHang::xuLyNut(int id, int suKien) {
     if (id == DANH_SACH_THUCDON && suKien == LBN_SELCHANGE) { chonDong(); return; }
     if (id == DANH_SACH_THUCDON && suKien == LBN_DBLCLK) { moChiTiet(); return; }
     if (suKien == CBN_SELCHANGE && id == SAP_XEP) { napBang(); return; }
+    if (suKien == CBN_SELCHANGE && id == LOC_NAM_DOANHTHU) { napBieuDoDoanhThu(); return; }
     if (suKien != BN_CLICKED) return;
     if (id == NUT_HIEN_MK) { capNhatHienMatKhau(); return; }
     if (!dichVu.daDangNhap() && id == NUT_MO_DANGKY && !thietLap) {
@@ -367,6 +369,8 @@ void CuaSoNhaHang::xuLyNut(int id, int suKien) {
         maMonDangChon.clear();
         nhomDatMon = 0;
         nhomThucDon = 0;
+        namDoanhThu = 0;
+        cotBieuDoRe = -1;
         dichVu.dangXuat();
         hienTrang(TRANG_CHU);
         return;
@@ -615,6 +619,19 @@ LRESULT CALLBACK CuaSoNhaHang::thuTuc(HWND h, UINT tin, WPARAM w, LPARAM l) {
                 SetBkColor(dc, Mau::THE);
                 return reinterpret_cast<LRESULT>(app->coThe);
             }
+            case WM_MOUSEMOVE:
+                if (app->dichVu.daDangNhap() && app->dichVu.laQuanLy() && app->trangHienTai == TRANG_CHU) {
+                    TRACKMOUSEEVENT theoDoi = {sizeof(theoDoi), TME_LEAVE, h, 0};
+                    TrackMouseEvent(&theoDoi);
+                    app->capNhatReBieuDo({static_cast<short>(LOWORD(l)), static_cast<short>(HIWORD(l))});
+                }
+                return 0;
+            case WM_MOUSELEAVE:
+                if (app->cotBieuDoRe != -1) {
+                    app->cotBieuDoRe = -1;
+                    InvalidateRect(h, &app->vungBieuDo, FALSE);
+                }
+                return 0;
             case WM_LBUTTONDOWN: {
                 app->anGoiYKhach();
                 POINT p = {static_cast<short>(LOWORD(l)), static_cast<short>(HIWORD(l))};

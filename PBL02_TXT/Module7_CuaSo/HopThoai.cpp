@@ -1091,3 +1091,62 @@ KetQuaHopThoai moHopThoaiNhapKho(HWND chu, DichVuNhaHang& dichVu, const BoFont& 
     dlg.chayModal(chu, W, 420);
     return kq;
 }
+
+// ==================== 8. Hop thoai Them ban an ====================
+
+KetQuaHopThoai moHopThoaiThemBan(HWND chu, DichVuNhaHang& dichVu, const BoFont& font) {
+    KetQuaHopThoai kq;
+    HopThoai dlg;
+    dlg.font = &font;
+    dlg.iconDau = Icon::NHA_HANG;
+    dlg.tieuDeCuaSo = L"Thêm bàn mới";
+    dlg.tieuDeThe = L"Thêm bàn ăn mới";
+    dlg.phuDeThe = L"Mã bàn tự động cấp và sắp xếp theo số ghế tăng dần.";
+    dlg.idNutMacDinh = ID_LUU;
+    dlg.idTieuDiemBanDau = ID_SOGHE;
+
+    // Du kien ma ban va ten ban tiep theo (khop logic DichVuNhaHang::themBan)
+    const vector<Ban>& dsBan = dichVu.danhSachBan();
+    int stt = 1;
+    string soHaiChuSo, maDuKien;
+    while (true) {
+        soHaiChuSo = (stt < 10 ? "0" : "") + to_string(stt);
+        maDuKien = "B" + soHaiChuSo;
+        bool trung = false;
+        for (size_t i = 0; i < dsBan.size(); i++) {
+            if (dsBan[i].maBan == maDuKien) { trung = true; break; }
+        }
+        if (!trung) break;
+        stt++;
+    }
+    wstring tenDuKien = L"Bàn " + rong(soHaiChuSo);
+
+    const int W = 460, X = 42, RW = W - 84, NUA = (RW - 16) / 2;
+    dlg.onTao = [&](HopThoai& d) {
+        int y = 104;
+        d.nhap(L"Mã bàn (tự động)", ID_MA, X, y, NUA, rong(maDuKien), LoaiNhapHop::Chuoi, true);
+        d.nhap(L"Tên bàn (tự động)", ID_TEN, X + NUA + 16, y, RW - NUA - 16, tenDuKien, LoaiNhapHop::Chuoi, true);
+        y += 74;
+        d.nhap(L"Số ghế (1–30)", ID_SOGHE, X, y, RW, L"4", LoaiNhapHop::SoNguyen, false, 2);
+        d.datGoiY(ID_SOGHE, L"Nhập số ghế từ 1 đến 30");
+        y += 88;
+        d.nut(L"Đóng", ID_DONG, X + RW - 104 - 12 - 144, y, 104, KieuNutHop::Phu);
+        d.nut(L"Thêm bàn", ID_LUU, X + RW - 144, y, 144, KieuNutHop::Chinh, Icon::THEM);
+    };
+
+    dlg.onLenh = [&](HopThoai& d, int id, int suKien) {
+        if (suKien != BN_CLICKED) return;
+        if (id == ID_DONG) { d.dong(); return; }
+        if (id == ID_LUU) {
+            int soGhe = static_cast<int>(d.soNhap(ID_SOGHE, "Số ghế", true));
+            string maMoi = dichVu.themBan(soGhe);
+            kq.daThayDoi = true;
+            kq.thongBao = L"Đã thêm bàn mới " + rong(maMoi) + L" (" + to_wstring(soGhe) +
+                          L" ghế) và sắp xếp theo số ghế tăng dần.";
+            d.dong();
+        }
+    };
+
+    dlg.chayModal(chu, W, 346);
+    return kq;
+}
